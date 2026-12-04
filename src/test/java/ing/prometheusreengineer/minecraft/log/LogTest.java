@@ -413,4 +413,25 @@ class LogTest {
             thread.setContextClassLoader(original);
         }
     }
+
+    @Test
+    void loadersAreAskedOnTheCallingThread() {
+        Thread caller = Thread.currentThread();
+        ClassLoader original = caller.getContextClassLoader();
+        java.util.List<Thread> askedOn = new java.util.concurrent.CopyOnWriteArrayList<>();
+        caller.setContextClassLoader(new ClassLoader(null) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                askedOn.add(Thread.currentThread());
+                throw new ClassNotFoundException(name);
+            }
+        });
+        try {
+            for (int i = 0; i < 20; i++) LogFile.Environment.isPresent("com.example.NotInstalled");
+            assertEquals(20, askedOn.size());
+            assertTrue(askedOn.stream().allMatch(thread -> thread == caller), "a loader was asked from another thread");
+        } finally {
+            caller.setContextClassLoader(original);
+        }
+    }
 }

@@ -186,13 +186,17 @@ final class LogFile {
                     .toUnmodifiableList();
         }
 
+        /**
+         * Asks each loader on this thread, never in parallel: a log line can come from inside a class loader's lock
+         * (ModLauncher holds Mixin's while it runs a config plugin), and a loader asked from another thread would wait
+         * for that lock forever.
+         */
         static boolean isPresent(String className) {
             return StreamUtil.from(
                     Thread.currentThread().getContextClassLoader(),
                     LogFile.class.getClassLoader(),
                     ClassLoader.getSystemClassLoader()
             )
-                .parallel()
                 .anyMatch(loader ->
                     runCatching(() ->
                         Class.forName(className, false, loader)
