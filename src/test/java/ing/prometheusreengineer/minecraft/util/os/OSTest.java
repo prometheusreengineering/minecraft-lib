@@ -44,6 +44,18 @@ class OSTest {
     }
 
     @Test
+    void onWindowsItsInsideDotMinecraft() {
+        System.clearProperty("prometheus.folder");
+        OS previous = OS.current;
+        OS.current = OS.Windows;
+        try {
+            assertEquals(".minecraft", OS.getConfigFolder().getParent().getFileName().toString());
+        } finally {
+            OS.current = previous;
+        }
+    }
+
+    @Test
     void folderOverride() {
         System.setProperty("prometheus.folder", "some/relative");
         assertTrue(OS.getConfigFolder().isAbsolute());

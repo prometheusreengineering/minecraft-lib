@@ -12,7 +12,8 @@ import java.util.Locale;
 
 @NotNullByDefault
 public enum OS {
-    Windows(PathUtil.fromEnvOr("APPDATA", PathUtil.fromHomeFolder("AppData", "Roaming"))),
+    // inside .minecraft, where every patch kept its files before the lib (and stage 0's copy still does)
+    Windows(PathUtil.fromEnvOr("APPDATA", PathUtil.fromHomeFolder("AppData", "Roaming")).resolve(".minecraft")),
     MacOS(PathUtil.fromHomeFolder("Library", "Application Support")),
     Linux(PathUtil.fromEnvOr("XDG_DATA_HOME", PathUtil.fromHomeFolder(".local", "share")));
 
