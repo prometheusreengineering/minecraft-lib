@@ -15,7 +15,7 @@ import java.util.concurrent.Callable;
  * Little utility to write to the system environment
  */
 public final class Env {
-    private static final Log log = Log.lib("Env");
+    private static final Log log = Log.lib("env");
 
     /**
      * Null if it couldn't be read, then every write fails with an {@link IllegalStateException}.

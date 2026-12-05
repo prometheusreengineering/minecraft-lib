@@ -5,9 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class OSTest {
     private final OS real = OS.current;
@@ -41,6 +39,18 @@ class OSTest {
         Path folder = OS.getConfigFolder();
         assertTrue(folder.isAbsolute());
         assertEquals("prometheus", folder.getFileName().toString());
+    }
+
+    @Test
+    void onWindowsItsInsideDotMinecraft() {
+        System.clearProperty("prometheus.folder");
+        OS previous = OS.current;
+        OS.current = OS.Windows;
+        try {
+            assertEquals(".minecraft", OS.getConfigFolder().getParent().getFileName().toString());
+        } finally {
+            OS.current = previous;
+        }
     }
 
     @Test

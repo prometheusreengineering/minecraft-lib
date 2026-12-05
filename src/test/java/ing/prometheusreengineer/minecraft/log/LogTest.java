@@ -1,11 +1,10 @@
 package ing.prometheusreengineer.minecraft.log;
 
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -26,12 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LogTest {
     @TempDir
@@ -88,14 +82,14 @@ class LogTest {
     @Test
     void libLoggerFollowsOwner() throws IOException {
         // created before the owner is known, like a static final field
-        Log log = Log.lib("Env");
+        Log log = Log.lib("env");
 
         log.info("before owner");
-        assertTrue(read(Log.UNOWNED).contains("INFO  Prometheus/lib/Env: before owner"), read(Log.UNOWNED));
+        assertTrue(read(Log.UNOWNED).contains("INFO  [main] (Prometheus/lib/env) before owner"), read(Log.UNOWNED));
 
         Log.setOwner(project);
         log.info("after owner");
-        assertTrue(read().contains("INFO  Prometheus/" + project + "/lib/Env: after owner"), read());
+        assertTrue(read().contains("INFO  [main] (Prometheus/" + project + "/lib/env) after owner"), read());
         assertFalse(read(Log.UNOWNED).contains("after owner"));
     }
 
@@ -103,31 +97,31 @@ class LogTest {
     void libLoggerUsesOwnersDebug() throws IOException {
         Log.setOwner(project);
         System.setProperty("prometheus." + project + ".debug", "true");
-        Log.lib("Env").debug("owner debug");
-        assertTrue(read().contains("DEBUG Prometheus/" + project + "/lib/Env: owner debug"));
+        Log.lib("env").debug("owner debug");
+        assertTrue(read().contains("DEBUG [main] (Prometheus/" + project + "/lib/env) owner debug"));
     }
 
     @Test
     void writesHeaderAndFormattedLines() throws IOException {
-        Log.get(project, "ECM").info("Merged %d cosmetics (%d new)", 737, 3);
+        Log.get(project, "cosmetics").info("merged %d cosmetics (%d new)", 737, 3);
 
         String log = read();
         assertTrue(log.startsWith("==== Prometheus/" + project + " log"), log);
         assertTrue(log.contains("debug:       off"), log);
-        assertTrue(log.contains("INFO  Prometheus/" + project + "/ECM: Merged 737 cosmetics (3 new)"), log);
+        assertTrue(log.matches("(?s).*\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} INFO  \\[main] \\(Prometheus/" + project + "/cosmetics\\) merged 737 cosmetics \\(3 new\\).*"), log);
         assertTrue(log.contains("[" + Thread.currentThread().getName() + "]"), log);
     }
 
     @Test
     void errorWithArgs() throws IOException {
         Log.get(project).error("failed %d of %d", 2, 5);
-        assertTrue(read().contains("ERROR Prometheus/" + project + ": failed 2 of 5"));
+        assertTrue(read().contains("ERROR [main] (Prometheus/" + project + ") failed 2 of 5"));
     }
 
     @Test
     void literalPercentWithoutArgs() throws IOException {
         Log.get(project).info("100% done");
-        assertTrue(read().contains(": 100% done"));
+        assertTrue(read().contains(") 100% done"));
     }
 
     @Test
@@ -155,9 +149,9 @@ class LogTest {
         Log.get(project).error("plain message", new IllegalStateException("boom"));
 
         String text = read();
-        assertTrue(text.contains(": could not fetch: java.lang.IllegalStateException: offline"), text);
+        assertTrue(text.contains(") could not fetch: java.lang.IllegalStateException: offline"), text);
         assertFalse(text.contains("%s"), text);
-        assertTrue(text.contains(": plain message" + System.lineSeparator() + "java.lang.IllegalStateException: boom"), text);
+        assertTrue(text.contains(") plain message" + System.lineSeparator() + "java.lang.IllegalStateException: boom"), text);
     }
 
     @Test
@@ -169,7 +163,7 @@ class LogTest {
 
         String text = read();
         assertFalse(text.contains("hidden"));
-        assertTrue(text.contains("DEBUG Prometheus/" + project + ": shown"));
+        assertTrue(text.contains("DEBUG [main] (Prometheus/" + project + ") shown"));
     }
 
     @Test
@@ -178,7 +172,7 @@ class LogTest {
         Log.get(project, "B").info("from b");
 
         String text = read();
-        assertTrue(text.contains("/A: from a") && text.contains("/B: from b"), text);
+        assertTrue(text.contains("/A) from a") && text.contains("/B) from b"), text);
         assertEquals(text.indexOf("===="), text.lastIndexOf("==== Prometheus"), "one header");
     }
 
@@ -195,7 +189,14 @@ class LogTest {
         assertEquals("previous run", new String(Files.readAllBytes(logs.resolve(project + ".1.log")), StandardCharsets.UTF_8));
         String text = read();
         assertTrue(text.contains("first copy") && text.contains("second copy"), text);
-        assertTrue(text.contains("---- another copy of the lib attached"), text);
+        assertTrue(text.contains("---- continued by another copy of the lib, from the same jar ----"), text);
+    }
+
+    @Test
+    void aDifferentLibJarIsNamed() {
+        String line = LogFile.continued("file:/patch.jar", "file:/core.jar");
+        assertTrue(line.startsWith("---- continued by another copy of the lib, from file:/patch.jar "
+                + "(the first is from file:/core.jar) ----"), line);
     }
 
     @Test
@@ -231,8 +232,8 @@ class LogTest {
     @Test
     void projectConsoleStdout() throws IOException {
         System.setProperty("prometheus." + project + ".log.console", "stdout");
-        String out = capture(false, () -> Log.get(project, "ECM").warn("to %s", "stdout", new IllegalStateException("traced")));
-        assertTrue(out.contains("[Prometheus/" + project + "/ECM] (WARN) to stdout"), out);
+        String out = capture(false, () -> Log.get(project, "cosmetics").warn("to %s", "stdout", new IllegalStateException("traced")));
+        assertTrue(out.contains("WARN  [main] (Prometheus/" + project + "/cosmetics) to stdout"), out);
         assertTrue(out.contains("java.lang.IllegalStateException: traced"), out);
     }
 
@@ -240,7 +241,7 @@ class LogTest {
     void globalConsoleStderr() throws IOException {
         System.setProperty("prometheus.log.console", "stderr");
         String err = capture(true, () -> Log.get(project).info("to stderr"));
-        assertTrue(err.contains("(INFO) to stderr"), err);
+        assertTrue(err.contains("INFO  [main] (Prometheus/") && err.contains(") to stderr"), err);
     }
 
     @Test
@@ -248,7 +249,7 @@ class LogTest {
         System.clearProperty("prometheus.log.console");
         Log.setDefaultConsole(Console.STDERR);
         String err = capture(true, () -> Log.get(project).info("default console"));
-        assertTrue(err.contains("(INFO) default console"), err);
+        assertTrue(err.contains("INFO  [main] (Prometheus/") && err.contains(") default console"), err);
     }
 
     @Test
@@ -286,7 +287,7 @@ class LogTest {
                     throw new IllegalStateException(e);
                 }
             });
-            assertTrue(out.contains("(INFO) first") && out.contains("(INFO) second"), out);
+            assertTrue(out.contains(") first") && out.contains(") second") && out.contains("INFO  ["), out);
         }
     }
 
@@ -299,7 +300,7 @@ class LogTest {
     @Test
     void nullArgsArray() throws IOException {
         Log.get(project).info("kept %s", (Object[]) null);
-        assertTrue(read().contains(": kept %s"));
+        assertTrue(read().contains(") kept %s"));
     }
 
     @Test
@@ -361,7 +362,7 @@ class LogTest {
         };
 
         String err = capture(true, () -> file.write(Level.INFO, "x", "lost", null));
-        assertTrue(err.contains("stopped writing log file") && err.contains("disk full"), err);
+        assertTrue(err.contains(": stopped writing: ") && err.contains("disk full"), err);
         assertNull(file.writer);
         assertDoesNotThrow(() -> file.write(Level.INFO, "x", "after", null));
     }
@@ -402,6 +403,29 @@ class LogTest {
     }
 
     @Test
+    void theHookNamesTheLoader() {
+        String old = System.getProperty(LogFile.Environment.HOOK);
+        System.setProperty(LogFile.Environment.HOOK, "fabric");
+        try {
+            // the test class path has none of the loaders, so only the hook can name one
+            assertEquals(Collections.singletonList("Fabric"), LogFile.Environment.detect());
+        } finally {
+            if (old == null) System.clearProperty(LogFile.Environment.HOOK);
+            else System.setProperty(LogFile.Environment.HOOK, old);
+        }
+    }
+
+    @Test
+    void namesEveryHook() {
+        assertEquals("Fabric", LogFile.Environment.loader("fabric", false));
+        assertEquals("LaunchWrapper (Forge 1.8-1.12)", LogFile.Environment.loader("launchwrapper", false));
+        assertEquals("ModLauncher (Forge 1.13+)", LogFile.Environment.loader("modlauncher", false));
+        assertEquals("ModLauncher (NeoForge)", LogFile.Environment.loader("modlauncher", true));
+        assertEquals("NeoForge (FML 11+)", LogFile.Environment.loader("neoforge", true));
+        assertEquals("quilt", LogFile.Environment.loader("quilt", false));
+    }
+
+    @Test
     void presentWithoutContextClassLoader() {
         Thread thread = Thread.currentThread();
         ClassLoader original = thread.getContextClassLoader();
@@ -411,6 +435,27 @@ class LogTest {
             assertFalse(LogFile.Environment.isPresent("com.example.NotInstalled"));
         } finally {
             thread.setContextClassLoader(original);
+        }
+    }
+
+    @Test
+    void loadersAreAskedOnTheCallingThread() {
+        Thread caller = Thread.currentThread();
+        ClassLoader original = caller.getContextClassLoader();
+        java.util.List<Thread> askedOn = new java.util.concurrent.CopyOnWriteArrayList<>();
+        caller.setContextClassLoader(new ClassLoader(null) {
+            @Override
+            protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+                askedOn.add(Thread.currentThread());
+                throw new ClassNotFoundException(name);
+            }
+        });
+        try {
+            for (int i = 0; i < 20; i++) LogFile.Environment.isPresent("com.example.NotInstalled");
+            assertEquals(20, askedOn.size());
+            assertTrue(askedOn.stream().allMatch(thread -> thread == caller), "a loader was asked from another thread");
+        } finally {
+            caller.setContextClassLoader(original);
         }
     }
 }

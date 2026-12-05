@@ -7,8 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.io.PrintStream;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Locale;
@@ -19,15 +17,19 @@ import java.util.regex.Pattern;
 /**
  * The logger for every Prometheus project, which works the same on every client and loader.
  * <pre>{@code
- * private static final Log log = Log.get("essential", "ECM");
- * log.info("Merged %d cosmetics (%d new)", total, added);
- * log.error("Failed to save cosmetics list", e);
+ * private static final Log log = Log.get("essential", "cosmetics");
+ * log.info("merged %d cosmetics (%d new)", total, added);
+ * log.error("could not save the cosmetics list", e);
  * }</pre>
  * Every line goes to {@code <prometheus folder>/logs/<project>.log} (see {@link LogFile}) and is echoed to a
  * {@link Console}. Hosts disagree on logging (Lunar swallows JUL, Forge 1.8.9 has a Log4j beta, the loader runs before
  * most of it is set up), so the level and the format are decided here, never by the host.
  * <br>
  * Messages are {@link String#format} patterns, formatted before any backend sees them. Logging never throws.
+ * <br>
+ * One style in every project (CLAUDE.md has the full rules): sub names are short lowercase topics ({@code cosmetics},
+ * {@code releases}), never class names. Messages read {@code subject: outcome} with their data, start lowercase and
+ * have no closing period. Every action is INFO; expected failures end in {@code e.toString()} without a stack trace.
  * <br>
  * Settings ({@code -Dprometheus.<key>} or {@code PROMETHEUS_<KEY>}):
  * <ul>
@@ -42,7 +44,6 @@ public final class Log {
     @VisibleForTesting
     static final String UNOWNED = "lib";
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final Pattern UNSAFE_NAME = Pattern.compile("[^A-Za-z0-9._-]");
 
     @VisibleForTesting
@@ -56,7 +57,7 @@ public final class Log {
      */
     private final @Nullable String fixedProject;
     /**
-     * What follows {@code Prometheus/<project>}, ex: {@code /ECM}.
+     * What follows {@code Prometheus/<project>}, ex: {@code /cosmetics}.
      */
     private final @NotNull String suffix;
 
@@ -67,7 +68,7 @@ public final class Log {
 
     /**
      * @param project the file name and settings key, ex: {@code lunar}, {@code essential}, {@code dawn}, {@code loader}
-     * @param path    optional sub names, ex: {@code Log.get("essential", "ECM")} logs as {@code Prometheus/essential/ECM}
+     * @param path    optional sub names, ex: {@code Log.get("essential", "cosmetics")} logs as {@code Prometheus/essential/cosmetics}
      */
     @Contract("_, _ -> new")
     public static @NotNull Log get(@NotNull String project, @NotNull String @NotNull ... path) {
@@ -76,7 +77,7 @@ public final class Log {
 
     /**
      * For code inside this lib. Every project bundles its own copy of the lib, so its lines belong to that project:
-     * {@code Log.lib("Env")} logs as {@code Prometheus/dawn/lib/Env} into {@code dawn.log} once Dawn called
+     * {@code Log.lib("env")} logs as {@code Prometheus/dawn/lib/env} into {@code dawn.log} once Dawn called
      * {@code setOwner("dawn")}, and as {@code Prometheus/lib/Env} into {@code lib.log} before that.
      */
     @Contract("_ -> new")
@@ -221,7 +222,7 @@ public final class Log {
         // read at call time, so it goes through Forge's redirect even if Forge installs it after us
 //        noinspection SynchronizationOnLocalVariableOrMethodParameter we handle it
         synchronized (stream) {
-            stream.println("[" + LocalTime.now().format(TIME) + "] [" + name + "] (" + level + ") " + message);
+            stream.println(LogFile.line(level, name, message));
             if (t != null) t.printStackTrace(stream);
         }
     }
