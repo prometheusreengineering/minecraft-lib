@@ -63,12 +63,7 @@ final class LogFile {
         if (!opened) open();
         if (writer == null || full) return;
 
-        StringBuilder line = new StringBuilder(64 + message.length())
-                .append(LocalDateTime.now().format(TIME))
-                .append(" [").append(Thread.currentThread().getName()).append("] ")
-                .append(pad(level))
-                .append(' ').append(name).append(": ")
-                .append(message).append(NEWLINE);
+        StringBuilder line = new StringBuilder(line(level, name, message)).append(NEWLINE);
         if (t != null) line.append(stackTrace(t));
 
         if (written + line.length() > MAX_BYTES) {
@@ -146,6 +141,15 @@ final class LogFile {
             if (source != null && source.getLocation() != null) return source.getLocation().toString();
         } catch (Throwable ignored) {}
         return "unknown";
+    }
+
+    /**
+     * Every Prometheus line, in the files and on a plain console:
+     * {@code 2026-12-04 19:19:05.965 INFO  [main] Prometheus/essential/cosmetics: merged 120 cosmetics (3 new)}.
+     */
+    static String line(Level level, String name, String message) {
+        return LocalDateTime.now().format(TIME) + ' ' + pad(level) + " [" + Thread.currentThread().getName() + "] "
+                + name + ": " + message;
     }
 
     private static String pad(Level level) {

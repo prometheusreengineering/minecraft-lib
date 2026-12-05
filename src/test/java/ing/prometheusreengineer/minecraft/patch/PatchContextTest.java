@@ -45,7 +45,7 @@ class PatchContextTest {
         @Override
         public void init(@NotNull PatchContext context) {
             received = context;
-            context.log("Init").info("on %s, core %s", context.platform(), context.coreVersion());
+            context.log("init").info("on %s, core %s", context.platform(), context.coreVersion());
         }
     }
 
@@ -69,7 +69,7 @@ class PatchContextTest {
         patches.get(0).init(context);
 
         assertSame(context, TestPatch.received);
-        assertTrue(read("patchinit").contains("INFO  Prometheus/patchinit/Init: on launchwrapper, core 2.0.0"), read("patchinit"));
+        assertTrue(read("patchinit").contains("INFO  [main] Prometheus/patchinit/init: on launchwrapper, core 2.0.0"), read("patchinit"));
     }
 
     @Test

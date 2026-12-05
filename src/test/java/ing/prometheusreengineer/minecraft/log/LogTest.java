@@ -88,14 +88,14 @@ class LogTest {
     @Test
     void libLoggerFollowsOwner() throws IOException {
         // created before the owner is known, like a static final field
-        Log log = Log.lib("Env");
+        Log log = Log.lib("env");
 
         log.info("before owner");
-        assertTrue(read(Log.UNOWNED).contains("INFO  Prometheus/lib/Env: before owner"), read(Log.UNOWNED));
+        assertTrue(read(Log.UNOWNED).contains("INFO  [main] Prometheus/lib/env: before owner"), read(Log.UNOWNED));
 
         Log.setOwner(project);
         log.info("after owner");
-        assertTrue(read().contains("INFO  Prometheus/" + project + "/lib/Env: after owner"), read());
+        assertTrue(read().contains("INFO  [main] Prometheus/" + project + "/lib/env: after owner"), read());
         assertFalse(read(Log.UNOWNED).contains("after owner"));
     }
 
@@ -103,25 +103,25 @@ class LogTest {
     void libLoggerUsesOwnersDebug() throws IOException {
         Log.setOwner(project);
         System.setProperty("prometheus." + project + ".debug", "true");
-        Log.lib("Env").debug("owner debug");
-        assertTrue(read().contains("DEBUG Prometheus/" + project + "/lib/Env: owner debug"));
+        Log.lib("env").debug("owner debug");
+        assertTrue(read().contains("DEBUG [main] Prometheus/" + project + "/lib/env: owner debug"));
     }
 
     @Test
     void writesHeaderAndFormattedLines() throws IOException {
-        Log.get(project, "ECM").info("Merged %d cosmetics (%d new)", 737, 3);
+        Log.get(project, "cosmetics").info("merged %d cosmetics (%d new)", 737, 3);
 
         String log = read();
         assertTrue(log.startsWith("==== Prometheus/" + project + " log"), log);
         assertTrue(log.contains("debug:       off"), log);
-        assertTrue(log.contains("INFO  Prometheus/" + project + "/ECM: Merged 737 cosmetics (3 new)"), log);
+        assertTrue(log.matches("(?s).*\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} INFO  \\[main] Prometheus/" + project + "/cosmetics: merged 737 cosmetics \\(3 new\\).*"), log);
         assertTrue(log.contains("[" + Thread.currentThread().getName() + "]"), log);
     }
 
     @Test
     void errorWithArgs() throws IOException {
         Log.get(project).error("failed %d of %d", 2, 5);
-        assertTrue(read().contains("ERROR Prometheus/" + project + ": failed 2 of 5"));
+        assertTrue(read().contains("ERROR [main] Prometheus/" + project + ": failed 2 of 5"));
     }
 
     @Test
@@ -169,7 +169,7 @@ class LogTest {
 
         String text = read();
         assertFalse(text.contains("hidden"));
-        assertTrue(text.contains("DEBUG Prometheus/" + project + ": shown"));
+        assertTrue(text.contains("DEBUG [main] Prometheus/" + project + ": shown"));
     }
 
     @Test
@@ -231,8 +231,8 @@ class LogTest {
     @Test
     void projectConsoleStdout() throws IOException {
         System.setProperty("prometheus." + project + ".log.console", "stdout");
-        String out = capture(false, () -> Log.get(project, "ECM").warn("to %s", "stdout", new IllegalStateException("traced")));
-        assertTrue(out.contains("[Prometheus/" + project + "/ECM] (WARN) to stdout"), out);
+        String out = capture(false, () -> Log.get(project, "cosmetics").warn("to %s", "stdout", new IllegalStateException("traced")));
+        assertTrue(out.contains("WARN  [main] Prometheus/" + project + "/cosmetics: to stdout"), out);
         assertTrue(out.contains("java.lang.IllegalStateException: traced"), out);
     }
 
@@ -240,7 +240,7 @@ class LogTest {
     void globalConsoleStderr() throws IOException {
         System.setProperty("prometheus.log.console", "stderr");
         String err = capture(true, () -> Log.get(project).info("to stderr"));
-        assertTrue(err.contains("(INFO) to stderr"), err);
+        assertTrue(err.contains("INFO  [main] Prometheus/")&& err.contains(": to stderr"), err);
     }
 
     @Test
@@ -248,7 +248,7 @@ class LogTest {
         System.clearProperty("prometheus.log.console");
         Log.setDefaultConsole(Console.STDERR);
         String err = capture(true, () -> Log.get(project).info("default console"));
-        assertTrue(err.contains("(INFO) default console"), err);
+        assertTrue(err.contains("INFO  [main] Prometheus/") && err.contains(": default console"), err);
     }
 
     @Test
@@ -286,7 +286,7 @@ class LogTest {
                     throw new IllegalStateException(e);
                 }
             });
-            assertTrue(out.contains("(INFO) first") && out.contains("(INFO) second"), out);
+            assertTrue(out.contains(": first") && out.contains(": second") && out.contains("INFO  ["), out);
         }
     }
 

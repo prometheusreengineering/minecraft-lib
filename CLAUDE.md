@@ -93,17 +93,24 @@ Hosts handle logging differently: Lunar replaces JUL's output, Forge 1.8.9 ships
 most of it is set up. So `Log` decides the level and the format itself, and does not depend on the host.
 
 ```java
-private static final Log log = Log.get("essential", "ECM");   // logs as Prometheus/essential/ECM
-log.info("Merged %d cosmetics (%d new)", total, added);        // String.format, done before any backend
-log.error("Failed to save cosmetics list", e);
+private static final Log log = Log.get("essential", "cosmetics");   // logs as Prometheus/essential/cosmetics
+log.info("merged %d cosmetics (%d new)", total, added);              // String.format, done before any backend
+log.error("could not save the cosmetics list", e);
 log.warn("failed %s", id, e);                                  // a trailing Throwable arg is the exception
 ```
 
-- **Code inside this lib uses `Log.lib("Env")`, never a project name.** Its lines belong to whoever claimed the lib
+- **One format and style everywhere** (the loader, stage 0 and every patch):
+  - Each line, in the file and on a plain console: `2026-12-04 19:19:05.965 INFO  [main] Prometheus/essential/cosmetics: merged 120 cosmetics (3 new)`
+    (`LogFile.line`). On Log4j the host's layout applies.
+  - Sub names are short lowercase topics (`cosmetics`, `releases`, `staff`), never class names.
+  - Messages start lowercase and have no closing period or exclamation mark. Names of classes, files and IDs keep their
+    case.
+
+- **Code inside this lib uses `Log.lib("env")`, never a project name.** Its lines belong to whoever claimed the lib
   with `Log.setOwner(...)`.
   - The core calls `Log.setOwner("loader")` first thing. From then on, `Log.lib` loggers write to `loader.log` as
-    `Prometheus/loader/lib/Env`.
-  - Lines logged before that call go to `lib.log` as `Prometheus/lib/Env`.
+    `Prometheus/loader/lib/env`.
+  - Lines logged before that call go to `lib.log` as `Prometheus/lib/env`.
   - The owner is read on every line, so `static final` loggers created before the call still follow it.
   - Patches never call `setOwner`. They log through `PatchContext.log()` or `Log.get("<project>")`.
 
