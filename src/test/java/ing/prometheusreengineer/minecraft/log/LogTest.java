@@ -91,11 +91,11 @@ class LogTest {
         Log log = Log.lib("env");
 
         log.info("before owner");
-        assertTrue(read(Log.UNOWNED).contains("INFO  [main] Prometheus/lib/env: before owner"), read(Log.UNOWNED));
+        assertTrue(read(Log.UNOWNED).contains("INFO  [main] (Prometheus/lib/env) before owner"), read(Log.UNOWNED));
 
         Log.setOwner(project);
         log.info("after owner");
-        assertTrue(read().contains("INFO  [main] Prometheus/" + project + "/lib/env: after owner"), read());
+        assertTrue(read().contains("INFO  [main] (Prometheus/" + project + "/lib/env) after owner"), read());
         assertFalse(read(Log.UNOWNED).contains("after owner"));
     }
 
@@ -104,7 +104,7 @@ class LogTest {
         Log.setOwner(project);
         System.setProperty("prometheus." + project + ".debug", "true");
         Log.lib("env").debug("owner debug");
-        assertTrue(read().contains("DEBUG [main] Prometheus/" + project + "/lib/env: owner debug"));
+        assertTrue(read().contains("DEBUG [main] (Prometheus/" + project + "/lib/env) owner debug"));
     }
 
     @Test
@@ -114,20 +114,20 @@ class LogTest {
         String log = read();
         assertTrue(log.startsWith("==== Prometheus/" + project + " log"), log);
         assertTrue(log.contains("debug:       off"), log);
-        assertTrue(log.matches("(?s).*\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} INFO  \\[main] Prometheus/" + project + "/cosmetics: merged 737 cosmetics \\(3 new\\).*"), log);
+        assertTrue(log.matches("(?s).*\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3} INFO  \\[main] \\(Prometheus/" + project + "/cosmetics\\) merged 737 cosmetics \\(3 new\\).*"), log);
         assertTrue(log.contains("[" + Thread.currentThread().getName() + "]"), log);
     }
 
     @Test
     void errorWithArgs() throws IOException {
         Log.get(project).error("failed %d of %d", 2, 5);
-        assertTrue(read().contains("ERROR [main] Prometheus/" + project + ": failed 2 of 5"));
+        assertTrue(read().contains("ERROR [main] (Prometheus/" + project + ") failed 2 of 5"));
     }
 
     @Test
     void literalPercentWithoutArgs() throws IOException {
         Log.get(project).info("100% done");
-        assertTrue(read().contains(": 100% done"));
+        assertTrue(read().contains(") 100% done"));
     }
 
     @Test
@@ -155,9 +155,9 @@ class LogTest {
         Log.get(project).error("plain message", new IllegalStateException("boom"));
 
         String text = read();
-        assertTrue(text.contains(": could not fetch: java.lang.IllegalStateException: offline"), text);
+        assertTrue(text.contains(") could not fetch: java.lang.IllegalStateException: offline"), text);
         assertFalse(text.contains("%s"), text);
-        assertTrue(text.contains(": plain message" + System.lineSeparator() + "java.lang.IllegalStateException: boom"), text);
+        assertTrue(text.contains(") plain message" + System.lineSeparator() + "java.lang.IllegalStateException: boom"), text);
     }
 
     @Test
@@ -169,7 +169,7 @@ class LogTest {
 
         String text = read();
         assertFalse(text.contains("hidden"));
-        assertTrue(text.contains("DEBUG [main] Prometheus/" + project + ": shown"));
+        assertTrue(text.contains("DEBUG [main] (Prometheus/" + project + ") shown"));
     }
 
     @Test
@@ -178,7 +178,7 @@ class LogTest {
         Log.get(project, "B").info("from b");
 
         String text = read();
-        assertTrue(text.contains("/A: from a") && text.contains("/B: from b"), text);
+        assertTrue(text.contains("/A) from a") && text.contains("/B) from b"), text);
         assertEquals(text.indexOf("===="), text.lastIndexOf("==== Prometheus"), "one header");
     }
 
@@ -232,7 +232,7 @@ class LogTest {
     void projectConsoleStdout() throws IOException {
         System.setProperty("prometheus." + project + ".log.console", "stdout");
         String out = capture(false, () -> Log.get(project, "cosmetics").warn("to %s", "stdout", new IllegalStateException("traced")));
-        assertTrue(out.contains("WARN  [main] Prometheus/" + project + "/cosmetics: to stdout"), out);
+        assertTrue(out.contains("WARN  [main] (Prometheus/" + project + "/cosmetics) to stdout"), out);
         assertTrue(out.contains("java.lang.IllegalStateException: traced"), out);
     }
 
@@ -240,7 +240,7 @@ class LogTest {
     void globalConsoleStderr() throws IOException {
         System.setProperty("prometheus.log.console", "stderr");
         String err = capture(true, () -> Log.get(project).info("to stderr"));
-        assertTrue(err.contains("INFO  [main] Prometheus/")&& err.contains(": to stderr"), err);
+        assertTrue(err.contains("INFO  [main] (Prometheus/") && err.contains(") to stderr"), err);
     }
 
     @Test
@@ -248,7 +248,7 @@ class LogTest {
         System.clearProperty("prometheus.log.console");
         Log.setDefaultConsole(Console.STDERR);
         String err = capture(true, () -> Log.get(project).info("default console"));
-        assertTrue(err.contains("INFO  [main] Prometheus/") && err.contains(": default console"), err);
+        assertTrue(err.contains("INFO  [main] (Prometheus/") && err.contains(") default console"), err);
     }
 
     @Test
@@ -286,7 +286,7 @@ class LogTest {
                     throw new IllegalStateException(e);
                 }
             });
-            assertTrue(out.contains(": first") && out.contains(": second") && out.contains("INFO  ["), out);
+            assertTrue(out.contains(") first") && out.contains(") second") && out.contains("INFO  ["), out);
         }
     }
 
@@ -299,7 +299,7 @@ class LogTest {
     @Test
     void nullArgsArray() throws IOException {
         Log.get(project).info("kept %s", (Object[]) null);
-        assertTrue(read().contains(": kept %s"));
+        assertTrue(read().contains(") kept %s"));
     }
 
     @Test
@@ -361,7 +361,7 @@ class LogTest {
         };
 
         String err = capture(true, () -> file.write(Level.INFO, "x", "lost", null));
-        assertTrue(err.contains("stopped writing log file") && err.contains("disk full"), err);
+        assertTrue(err.contains(": stopped writing: ") && err.contains("disk full"), err);
         assertNull(file.writer);
         assertDoesNotThrow(() -> file.write(Level.INFO, "x", "after", null));
     }

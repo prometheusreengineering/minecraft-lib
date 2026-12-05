@@ -98,7 +98,7 @@ final class LogFile {
         } catch (Throwable e) {
             writer = null;
             // the file is the one place this could go, so say it once on stderr
-            System.err.println("[Prometheus/" + project + "] (WARN) could not open log file " + target + ": " + e);
+            System.err.println(line(Level.WARN, "Prometheus/" + project, "log file " + target + ": could not open: " + e));
         }
     }
 
@@ -113,7 +113,7 @@ final class LogFile {
             written += text.length();
         } catch (Throwable e) {
             writer = null;
-            System.err.println("[Prometheus/" + project + "] (WARN) stopped writing log file " + path + ": " + e);
+            System.err.println(line(Level.WARN, "Prometheus/" + project, "log file " + path + ": stopped writing: " + e));
         }
     }
 
@@ -145,11 +145,11 @@ final class LogFile {
 
     /**
      * Every Prometheus line, in the files and on a plain console:
-     * {@code 2026-12-04 19:19:05.965 INFO  [main] Prometheus/essential/cosmetics: merged 120 cosmetics (3 new)}.
+     * {@code 2026-12-04 19:19:05.965 INFO  [main] (Prometheus/essential/cosmetics) merged 120 cosmetics (3 new)}.
      */
     static String line(Level level, String name, String message) {
         return LocalDateTime.now().format(TIME) + ' ' + pad(level) + " [" + Thread.currentThread().getName() + "] "
-                + name + ": " + message;
+                + '(' + name + ") " + message;
     }
 
     private static String pad(Level level) {

@@ -100,7 +100,7 @@ log.warn("failed %s", id, e);                                  // a trailing Thr
 ```
 
 - **One format and style everywhere** (the loader, stage 0 and every patch):
-  - Each line, in the file and on a plain console: `2026-12-04 19:19:05.965 INFO  [main] Prometheus/essential/cosmetics: merged 120 cosmetics (3 new)`
+  - Each line, in the file and on a plain console: `2026-12-04 19:19:05.965 INFO  [main] (Prometheus/essential/cosmetics) merged 120 cosmetics (3 new)`
     (`LogFile.line`). On Log4j the host's layout applies.
   - Sub names are short lowercase topics (`cosmetics`, `releases`, `staff`), never class names.
   - Messages start lowercase and have no closing period or exclamation mark. Names of classes, files and IDs keep their

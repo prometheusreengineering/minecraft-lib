@@ -69,7 +69,7 @@ class PatchContextTest {
         patches.get(0).init(context);
 
         assertSame(context, TestPatch.received);
-        assertTrue(read("patchinit").contains("INFO  [main] Prometheus/patchinit/init: on launchwrapper, core 2.0.0"), read("patchinit"));
+        assertTrue(read("patchinit").contains("INFO  [main] (Prometheus/patchinit/init) on launchwrapper, core 2.0.0"), read("patchinit"));
     }
 
     @Test
