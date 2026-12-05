@@ -84,8 +84,11 @@ final class LogFile {
             target = dir.resolve(project + ".log");
             Files.createDirectories(dir);
 
-            // system properties are shared by every class loader, so this is once per JVM even with several copies
-            boolean first = System.getProperties().putIfAbsent("prometheus.log." + project + ".rotated", "true") == null;
+            // system properties are shared by every class loader, so this is once per JVM even with several copies;
+            // it holds the first copy's jar, so a later one can tell whether it's the same lib
+            String jar = jar(LogFile.class);
+            Object firstJar = System.getProperties().putIfAbsent("prometheus.log." + project + ".rotated", jar);
+            boolean first = firstJar == null;
             if (first && Files.exists(target)) {
                 try {
                     Files.move(target, dir.resolve(project + ".1.log"), StandardCopyOption.REPLACE_EXISTING);
@@ -96,7 +99,7 @@ final class LogFile {
 
             writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             path = target;
-            append(first ? header(Environment.detect()) : "---- another copy of the lib attached: " + jar(LogFile.class) + " ----" + NEWLINE);
+            append(first ? header(Environment.detect()) : continued(jar, firstJar.toString()));
         } catch (Throwable e) {
             writer = null;
             // the file is the one place this could go, so say it once on stderr
@@ -117,6 +120,19 @@ final class LogFile {
             writer = null;
             System.err.println(line(Level.WARN, "Prometheus/" + project, "log file " + path + ": stopped writing: " + e));
         }
+    }
+
+    /**
+     * Where a second copy of the lib in this JVM takes over the file. The loader's core runs its own copy and puts the
+     * same jar on the game's class path for the patches, so two copies of one jar are normal; a different jar means
+     * two lib versions are running (a patch bundling its own, say).
+     */
+    @VisibleForTesting
+    static String continued(String jar, String firstJar) {
+        return (jar.equals(firstJar)
+                ? "---- continued by another copy of the lib, from the same jar ----"
+                : "---- continued by another copy of the lib, from " + jar + " (the first is from " + firstJar + ") ----")
+                + NEWLINE;
     }
 
     @VisibleForTesting

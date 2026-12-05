@@ -195,7 +195,14 @@ class LogTest {
         assertEquals("previous run", new String(Files.readAllBytes(logs.resolve(project + ".1.log")), StandardCharsets.UTF_8));
         String text = read();
         assertTrue(text.contains("first copy") && text.contains("second copy"), text);
-        assertTrue(text.contains("---- another copy of the lib attached"), text);
+        assertTrue(text.contains("---- continued by another copy of the lib, from the same jar ----"), text);
+    }
+
+    @Test
+    void aDifferentLibJarIsNamed() {
+        String line = LogFile.continued("file:/patch.jar", "file:/core.jar");
+        assertTrue(line.startsWith("---- continued by another copy of the lib, from file:/patch.jar "
+                + "(the first is from file:/core.jar) ----"), line);
     }
 
     @Test
