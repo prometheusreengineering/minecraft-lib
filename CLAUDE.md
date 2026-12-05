@@ -105,6 +105,16 @@ log.warn("failed %s", id, e);                                  // a trailing Thr
   - Sub names are short lowercase topics (`cosmetics`, `releases`, `staff`), never class names.
   - Messages start lowercase and have no closing period or exclamation mark. Names of classes, files and IDs keep their
     case.
+  - **Wording: `subject: outcome`.** Start with what the line is about (a file, a patch, an outfit, a service), then
+    what happened, with its data: IDs, counts, paths, versions. Failures say what happens instead:
+    `outfits.json: unreadable, starting with no overrides: java.io.EOFException`.
+  - **Levels.** Every action a project takes is INFO, with its data (a request it answers, a file it saves, an override
+    it applies). Bulk per-item work (hundreds of cosmetics) is one INFO count per batch, with the items at DEBUG. WARN
+    is degraded but working, ERROR is a feature that doesn't work. Never log that code is about to run ("patched X
+    request"): log what it did.
+  - **Exceptions.** Expected failures (offline, a missing or damaged file, a disk or server error) are one line ending
+    in `e.toString()`, without a stack trace. Pass the exception itself, for its stack trace, only when it means a bug
+    or a changed target (Essential, Lunar, Feather).
 
 - **Code inside this lib uses `Log.lib("env")`, never a project name.** Its lines belong to whoever claimed the lib
   with `Log.setOwner(...)`.

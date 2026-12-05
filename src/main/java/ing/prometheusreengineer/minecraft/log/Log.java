@@ -27,9 +27,9 @@ import java.util.regex.Pattern;
  * <br>
  * Messages are {@link String#format} patterns, formatted before any backend sees them. Logging never throws.
  * <br>
- * One style in every project: sub names are short lowercase topics ({@code cosmetics}, {@code releases}), never class
- * names, and messages start lowercase with no closing period or exclamation mark. Names of classes, files and IDs keep
- * their own case.
+ * One style in every project (CLAUDE.md has the full rules): sub names are short lowercase topics ({@code cosmetics},
+ * {@code releases}), never class names. Messages read {@code subject: outcome} with their data, start lowercase and
+ * have no closing period. Every action is INFO; expected failures end in {@code e.toString()} without a stack trace.
  * <br>
  * Settings ({@code -Dprometheus.<key>} or {@code PROMETHEUS_<KEY>}):
  * <ul>
