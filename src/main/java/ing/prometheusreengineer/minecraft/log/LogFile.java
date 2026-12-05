@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static ing.prometheusreengineer.minecraft.util.java.LambdaUtil.runCatching;
+
 /**
  * {@code <prometheus folder>/logs/<project>.log}, one per project.
  * <br>
