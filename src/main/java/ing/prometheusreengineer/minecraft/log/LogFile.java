@@ -16,6 +16,8 @@ import java.nio.file.StandardOpenOption;
 import java.security.CodeSource;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static ing.prometheusreengineer.minecraft.util.java.LambdaUtil.runCatching;
@@ -166,21 +168,48 @@ final class LogFile {
     }
 
     /**
-     * What the game is running on, by which loader classes exist. Nothing is initialized.
+     * What the game is running on: the loader stage 0 hooked into, else by which loader classes exist. Nothing is
+     * initialized.
      */
     static final class Environment {
         private Environment() {}
+
+        /**
+         * Set by stage 0 to the hook that started Prometheus. Clients bundle other loaders' classes (Lunar ships
+         * LaunchWrapper's on Fabric too), so when it's set it names the loader and the classes only add the client.
+         */
+        static final String HOOK = "prometheus.stage0.claimed";
+
+        private static final String[][] CLIENTS = {
+                {"com.moonsworth.lunar.genesis.Genesis", "Lunar Client"},
+        };
 
         private static final String[][] KNOWN = {
                 {"net.fabricmc.loader.api.FabricLoader", "Fabric"},
                 {"net.minecraft.launchwrapper.Launch", "LaunchWrapper (Forge 1.8-1.12)"},
                 {"cpw.mods.modlauncher.Launcher", "ModLauncher (Forge 1.13+)"},
                 {"net.neoforged.fml.loading.FMLLoader", "NeoForge"},
-                {"com.moonsworth.lunar.genesis.Genesis", "Lunar Client"},
+                CLIENTS[0],
         };
 
         static @Unmodifiable List<String> detect() {
-            return detect(KNOWN);
+            String hook = System.getProperty(HOOK);
+            if (hook == null) return detect(KNOWN);
+            List<String> found = new ArrayList<>();
+            found.add(loader(hook, isPresent("net.neoforged.fml.loading.FMLLoader")));
+            found.addAll(detect(CLIENTS));
+            return Collections.unmodifiableList(found);
+        }
+
+        /** The loader stage 0 hooked into, by its hook id. */
+        static String loader(String hook, boolean neoForge) {
+            switch (hook) {
+                case "fabric": return "Fabric";
+                case "launchwrapper": return "LaunchWrapper (Forge 1.8-1.12)";
+                case "modlauncher": return neoForge ? "ModLauncher (NeoForge)" : "ModLauncher (Forge 1.13+)";
+                case "neoforge": return "NeoForge (FML 11+)";
+                default: return hook;
+            }
         }
 
         static @Unmodifiable List<String> detect(String[][] candidates) {

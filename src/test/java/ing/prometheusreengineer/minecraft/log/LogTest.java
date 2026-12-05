@@ -402,6 +402,29 @@ class LogTest {
     }
 
     @Test
+    void theHookNamesTheLoader() {
+        String old = System.getProperty(LogFile.Environment.HOOK);
+        System.setProperty(LogFile.Environment.HOOK, "fabric");
+        try {
+            // the test class path has none of the loaders, so only the hook can name one
+            assertEquals(Collections.singletonList("Fabric"), LogFile.Environment.detect());
+        } finally {
+            if (old == null) System.clearProperty(LogFile.Environment.HOOK);
+            else System.setProperty(LogFile.Environment.HOOK, old);
+        }
+    }
+
+    @Test
+    void namesEveryHook() {
+        assertEquals("Fabric", LogFile.Environment.loader("fabric", false));
+        assertEquals("LaunchWrapper (Forge 1.8-1.12)", LogFile.Environment.loader("launchwrapper", false));
+        assertEquals("ModLauncher (Forge 1.13+)", LogFile.Environment.loader("modlauncher", false));
+        assertEquals("ModLauncher (NeoForge)", LogFile.Environment.loader("modlauncher", true));
+        assertEquals("NeoForge (FML 11+)", LogFile.Environment.loader("neoforge", true));
+        assertEquals("quilt", LogFile.Environment.loader("quilt", false));
+    }
+
+    @Test
     void presentWithoutContextClassLoader() {
         Thread thread = Thread.currentThread();
         ClassLoader original = thread.getContextClassLoader();
