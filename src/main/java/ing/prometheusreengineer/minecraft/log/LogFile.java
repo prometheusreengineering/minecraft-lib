@@ -1,8 +1,11 @@
 package ing.prometheusreengineer.minecraft.log;
 
-import ing.prometheusreengineer.minecraft.util.os.OS;
 import ing.prometheusreengineer.minecraft.util.java.StreamUtil;
-import org.jetbrains.annotations.*;
+import ing.prometheusreengineer.minecraft.util.os.OS;
+import org.jetbrains.annotations.NotNullByDefault;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -19,8 +22,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
-import static ing.prometheusreengineer.minecraft.util.java.LambdaUtil.runCatching;
 
 /**
  * {@code <prometheus folder>/logs/<project>.log}, one per project.

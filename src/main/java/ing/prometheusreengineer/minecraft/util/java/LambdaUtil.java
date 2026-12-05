@@ -1,6 +1,11 @@
 package ing.prometheusreengineer.minecraft.util.java;
 
-import ing.prometheusreengineer.minecraft.util.java.unchecked.*;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedBooleanSupplier;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedDoubleSupplier;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedIntSupplier;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedLongSupplier;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedRunnable;
+import ing.prometheusreengineer.minecraft.util.java.unchecked.UncheckedSupplier;
 import org.jetbrains.annotations.NotNull;
 
 public final class LambdaUtil {
