@@ -33,5 +33,12 @@ Shared code for Prometheus patches in Minecraft.
 ```
 Built for Java 8+.
 
+## Disclaimer
+
+This project is intended for educational purposes only. We are not responsible for any damage caused by this project.
+
+Prometheus is not affiliated with or endorsed by Mojang, Microsoft, or any client or mod its patches target, or their
+developers.
+
 ## License
 AGPL-3.0-or-later © Prometheus Reengineering
