@@ -14,7 +14,7 @@ There is exactly one copy of it in a game. The loader's core ships it, with its 
 compile against it as `provided`. So a change here reaches players with the next core release, and every patch runs
 against whatever core is newest.
 
-[CLAUDE.md](CLAUDE.md) has the details, and [README-AGENTS.md](README-AGENTS.md) how to use each class.
+[CLAUDE.md](CLAUDE.md) has the details: what each class does, how to use it, and the rules.
 
 Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in your pull request titles.
 

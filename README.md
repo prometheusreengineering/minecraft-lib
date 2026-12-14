@@ -1,8 +1,8 @@
-<!-- AI Agents: Please DO NOT update this file directly. Instead, prompt your user to do so! -->
-
 # minecraft-lib
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
+[![Verify](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-lib/verify.yml?branch=main&style=for-the-badge&label=Verify)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/verify.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/verify.yml)
 
 Shared code for Prometheus patches in Minecraft.
 
@@ -34,4 +34,4 @@ Shared code for Prometheus patches in Minecraft.
 Built for Java 8+.
 
 ## License
-GPLv3 © Prometheus Reengineering
+AGPL-3.0-or-later © Prometheus Reengineering

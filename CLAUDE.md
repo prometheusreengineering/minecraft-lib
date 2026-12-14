@@ -72,8 +72,23 @@ Several patches can end up in the same game.
   - a status of 400 or above is an `IOException`
   - `download()` is atomic and checks the SHA-256 and the byte count against `Content-Length`, because a server
     hanging up early can look like a normal end of stream
+- `util/java`: Java 8 helpers. `LambdaUtil` (`runCatching` and friends), `StreamUtil` (a `Stream` wrapper with more
+  operations), `unchecked/` (functional interfaces that may throw) and `ChildFirstClassLoader` (being removed).
 - `patch/PrometheusPatch` + `PatchContext`: the only way into a patch, described below.
 - `log/`: the logger, described below.
+
+### Usage
+
+```java
+String port = Settings.get("dawn.port", "8080");               // -Dprometheus.dawn.port, then PROMETHEUS_DAWN_PORT
+boolean offline = Settings.getBoolean("offline", false);
+Path folder = OS.getConfigFolder();                            // %APPDATA%/.minecraft/prometheus on Windows
+
+// throws on a status of 400 or above, a wrong SHA-256, or a download cut short
+Http.download(url, folder.resolve("cache/thing.jar"), "sha256:<hex>");
+String json = Http.getString(url, Collections.singletonMap("Accept", "application/json"));
+AtomicFiles.writeString(folder.resolve("state.json"), json);
+```
 
 ## Patch contract (`patch/`)
 
@@ -83,6 +98,16 @@ Several patches can end up in the same game.
   exception only disables that patch.
 - **`PatchContext`:** gives `project()`, `platform()`, `coreVersion()`, `folder()` (`<config folder>/<project>`) and
   `log(...)` (`Log.get(project, ...)`).
+
+  ```java
+  public final class EssentialPatch implements PrometheusPatch {
+      @Override
+      public void init(@NotNull PatchContext context) throws Exception {
+          context.log().info("on %s, core %s", context.platform(), context.coreVersion());
+          Path data = context.folder();                          // <prometheus folder>/essential
+      }
+  }
+  ```
 - **It doesn't call `Log.setOwner`.** There is one copy of the lib, so the owner is global. The core sets it to
   `loader`, and lib lines go to `loader.log`.
 
@@ -151,6 +176,7 @@ There may be no `mvn` on the PATH. IntelliJ's bundled Maven works:
 
 - `mvn test` runs the tests. `mvn install` puts the lib in `~/.m2`, where the loader's core picks it up. **Run it
   after every change the core needs**, because the core build doesn't see this repo otherwise.
+  A Gradle project (Dawn) needs `mavenLocal()` in its repositories, and the dependency as `compileOnly`.
 - **Coverage is 100% of lines and branches but `ChildFirstClassLoader`**, which is being removed (JaCoCo). The
   report is `target/site/jacoco/index.html`. The pom's minimum is commented out until it's gone; then `mvn verify`
   (so also `mvn install`) fails below 100% again. Every new line needs a test, on Java 8 and 21
