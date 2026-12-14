@@ -28,9 +28,10 @@ mvn install    # into ~/.m2, where the loader and the patches find an unreleased
 ```
 
 The lib compiles with `--release 8`, so a call to API newer than Java 8, which every game from Forge 1.8.9 up can run,
-fails the build. Every new line and branch needs a test; CLAUDE.md explains the seams for paths a test can't reach on its own.
+fails the build. The tests run on Java 8 and 25: `mvn verify -Djvm=<jdk 8>/bin/java` runs them on Java 8 while a newer
+JDK builds. Every new line and branch needs a test; CLAUDE.md explains the seams for paths a test can't reach on its own.
 
-On every pull request, CI runs `mvn verify` on Linux and Windows (Java 25). The Tests and Coverage
+On every pull request, CI runs `mvn verify` on Linux and Windows, with the tests on Java 8 and 25. The Tests and Coverage
 checks on the pull request show the results, and the Coverage check marks the lines your change added that no test ran.
 No account is involved, so pull requests from forks run it too.
 

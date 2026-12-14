@@ -11,7 +11,8 @@ against this branch (`mvn install`). -->
 
 ## Checklist
 
-- [ ] `mvn verify` passes, and every new line and branch is covered.
+- [ ] `mvn verify` passes, with the tests on Java 8 too (`-Djvm=<jdk 8>/bin/java`), and every new line and branch is
+      covered.
 - [ ] New code targets Java 8 (no `var`, `List.of`, `Path.of`, records, ...), and compiles against Gson 2.2.4 and
       Log4j 2.0-beta9.
 - [ ] Public API was only added to, never changed or removed: patches run against whatever core is newest.

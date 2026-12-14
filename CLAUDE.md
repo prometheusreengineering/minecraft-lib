@@ -180,7 +180,9 @@ There may be no `mvn` on the PATH. IntelliJ's bundled Maven works:
   A Gradle project (Dawn) needs `mavenLocal()` in its repositories, and the dependency as `compileOnly`.
 - **Coverage is 100% of lines and branches but `ChildFirstClassLoader`**, which is being removed (JaCoCo). The
   report is `target/site/jacoco/index.html`. The pom's minimum is commented out until it's gone; then `mvn verify`
-  (so also `mvn install`) fails below 100% again. Every new line needs a test.
+  (so also `mvn install`) fails below 100% again. Every new line needs a test, passing on Java 8 and 25. To run the tests on Java 8, build
+  with a newer JDK and point Surefire at a Java 8 JVM: `mvn verify -Djvm=<jdk 8>/bin/java`. That catches what compiles
+  but behaves differently on 8, like `Env`'s reflection into the JDK or the default charset (UTF-8 only from Java 18).
   - A path a test can't reach on its own (a failing write, another OS, a missing Log4j) gets a package-private seam:
     an overload taking the dependency (`AtomicFiles.write(.., Mover)`, `Env.setenv(.., Write, Write, Write)`), a
     non-final field (`OS.current`, `LogFile.writer`) or a package-private helper (`PathUtil.children`). Public API
@@ -210,7 +212,8 @@ Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, g
 `.github/workflows/unit-tests.yml` runs on pushes to `main` and on pull requests, forks included: no account, token or
 secret.
 
-- **Unit tests:** `mvn verify` on Linux and Windows with Java 25. Java 8 is checked by `--release 8` when compiling.
+- **Unit tests:** `mvn verify` on Linux and Windows, each with the tests on Java 8 (`-Djvm`) and on 25. JDK 25
+  compiles every run.
 - **Coverage:** each run is reported against the classes it compiled (JaCoCo only matches the exact ones that ran),
   then merged by source line (`.github/scripts/coverage_report.py`).
 - **Reporting:** `pr-report.yml` (on `workflow_run`, so it only runs from `main`) posts the Tests and Coverage check
