@@ -9,15 +9,20 @@ every game has exactly one copy.
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/verify.yml)
 
 ## Includes
-- A cross-loader entrypoint system (see [prometheus-minecraft](https://github.com/prometheusreengineering/prometheus-minecraft))
-- Utilities for:
-  - Logging
-  - GSON
-  - Path handling
-  - Backports of newer Lambda and Stream APIs
-  - Environment variables
+
+- **The patch interface:** `PrometheusPatch` and `PatchContext`, how the
+  [loader](https://github.com/prometheusreengineering/prometheus-minecraft) starts each patch.
+- **Logging:** `Log`, one log file per project in the Prometheus folder, plus the game's console.
+- **Settings and folders:** `Settings` reads `-Dprometheus.<key>` or `PROMETHEUS_<KEY>`; `OS` finds the Prometheus
+  folder on each OS.
+- **Downloads:** `Http` and `Hashing`, with timeouts and SHA-256 checks.
+- **Files:** `AtomicFiles` (writes that never leave a half-written file), `PathUtil` and `GsonUtil` (JSON with
+  Minecraft's own Gson).
+- **Environment variables:** `Env` sets them in the running JVM.
+- **Java 8 helpers:** `LambdaUtil`, `StreamUtil` and functional interfaces that may throw.
 
 ## Usage
+
 ```xml
 <repositories>
     <repository>
@@ -27,13 +32,18 @@ every game has exactly one copy.
 </repositories>
 <dependencies>
     <dependency>
-        <groupId>ing.prometheusreengineer</groupId>
+        <groupId>ing.prometheusreengineer.minecraft</groupId>
         <artifactId>minecraft-lib</artifactId>
-        <version>1.0.0</version>
+        <version>1.1.1</version>
+        <!-- the loader ships the lib: never bundle it in a patch -->
+        <scope>provided</scope>
     </dependency>
 </dependencies>
 ```
-Built for Java 8+.
+
+With Gradle: `compileOnly("ing.prometheusreengineer.minecraft:minecraft-lib:1.1.1")`.
+
+Built for Java 8+. [CLAUDE.md](CLAUDE.md) shows how to use each class.
 
 ## Disclaimer
 
