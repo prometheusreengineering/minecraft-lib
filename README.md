@@ -5,8 +5,8 @@ share: logging, settings, verified downloads and the way the loader starts a pat
 every game has exactly one copy.
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
-[![Verify](https://img.shields.io/github/actions/workflow/status/prometheusreengineering/minecraft-lib/verify.yml?branch=main&style=for-the-badge&label=Verify)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/verify.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/verify.yml)
+[![Unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Funit-tests.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
 
 ## Includes
 

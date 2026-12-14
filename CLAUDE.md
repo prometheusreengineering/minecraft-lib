@@ -209,15 +209,15 @@ Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, g
 
 ## CI
 
-`.github/workflows/verify.yml` runs on pushes to `main` and on pull requests, forks included: no account, token or
+`.github/workflows/unit-tests.yml` runs on pushes to `main` and on pull requests, forks included: no account, token or
 secret.
 
 - **Unit tests:** `mvn verify` on Linux with Java 8 and 21, and on Windows with Java 21.
 - **Coverage:** each run is reported against the classes it compiled (each JDK's class files differ, and JaCoCo only
   matches the exact ones that ran), then merged by source line (`.github/scripts/coverage_report.py`).
 - **Reporting:** `pr-report.yml` (on `workflow_run`, so it only runs from `main`) posts the Tests and Coverage check
-  runs on the commit, with no pull request comments, and `main` runs push the coverage badge to the orphan `badges`
-  branch.
+  runs on the commit, with no pull request comments, and `main` runs push the unit tests and coverage badges to the
+  orphan `badges` branch.
 - A push to `main` whose code a successful run already tested, usually a merge, skips every job (`duplicates`). A new
   push to a pull request cancels its run in progress. The JaCoCo jars are cached by version (`actions/cache`), since
   Maven Central sometimes answers CI with 404 or 429.
