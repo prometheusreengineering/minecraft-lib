@@ -1,42 +1,196 @@
-name: verify
+name: Verify
+
+# The unit tests on Linux (Java 8, what the oldest games run, and 21, what the loader compiles with) and Windows, then
+# one coverage report from all three. There is no game to start: the lib runs in game inside the loader's core, which
+# the loader's and the patches' CI start on every version.
+#
+# No account, token or secret anywhere, so pull requests, forks included, run it as is. Results reach the pull request
+# through pr-report.yml, which posts the Tests and Coverage check runs from this run's artifacts: this workflow itself
+# only reads.
 
 on:
   push:
     branches: [main]
+    # The same list in minecraft-lunar, minecraft-essential, minecraft-dawn, prometheus-minecraft and minecraft-lib.
+    paths-ignore: &unaffected
+      # Nothing the build or the game run reads: docs, git and GitHub settings, and local development setup (IntelliJ,
+      # Nix, direnv). Not .gitattributes, which changes the checkout's line endings.
+      - "**.md"
+      - LICENSE
+      - "**/.gitignore"
+      - .github/ISSUE_TEMPLATE/**
+      - .idea/**
+      - .run/**
+      - flake.nix
+      - flake.lock
+      - .envrc
   pull_request:
-    # ready_for_review: run when a draft is marked ready
-    types: [opened, synchronize, reopened, ready_for_review]
-
-concurrency:
-  group: verify-${{ github.ref }}
-  cancel-in-progress: true
+    paths-ignore: *unaffected
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its run in progress: the new head holds everything the old one did, and only the
+# head's result counts. Other refs (main) queue instead, so each one finishes.
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The JaCoCo the pom's unit tests use, for the coverage report.
+  JACOCO: "0.8.14"
+  SOURCES: src/main/java
+
 jobs:
-  verify:
-    # skip draft PRs
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+  # A merge to main usually holds exactly the code its pull request's run just tested: then this run skips, and every
+  # job after it with it. It runs whenever the code differs (main moved on since), and always on pull requests,
+  # schedules and manual runs. The same job is in minecraft-lunar, minecraft-essential, minecraft-dawn and
+  # prometheus-minecraft.
+  duplicates:
+    name: Skip a tested merge
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.should_skip }}
+    steps:
+      - id: check
+        uses: fkirc/skip-duplicate-actions@b974a9395958c231af965b70070979a577efa578 # v5.3.2
+        with:
+          skip_after_successful_duplicate: "true"
+          concurrent_skipping: never
+          do_not_skip: '["pull_request", "workflow_dispatch", "schedule", "release"]'
+
+  # Windows: its file system behaves differently (no symlinks, moves over open files), and the Windows branches of OS
+  # and PathUtil only run there.
+  tests:
+    name: Unit tests (${{ matrix.name }})
+    needs: duplicates
+    if: ${{ needs.duplicates.outputs.skip != 'true' }}
     strategy:
       fail-fast: false
       matrix:
-        # 8 is what the games run, 21 is what the loader compiles with
-        java: ['8', '21']
-    name: mvn verify (Java ${{ matrix.java }})
+        include:
+          - { name: linux-8, os: ubuntu-latest, java: "8" }
+          - { name: linux-21, os: ubuntu-latest, java: "21" }
+          - { name: windows, os: windows-latest, java: "21" }
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - run: mvn --batch-mode --no-transfer-progress verify
-      - name: Upload coverage report
+      # verify: the unit tests and the coverage report
+      - name: Unit test
+        run: mvn -B --no-transfer-progress verify
+      - uses: actions/upload-artifact@v7
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: jacoco-java-${{ matrix.java }}
-          path: target/site/jacoco/
-          if-no-files-found: ignore
+          name: unit-${{ matrix.name }}
+          path: |
+            target/surefire-reports/TEST-*.xml
+            target/jacoco.exec
+          if-no-files-found: warn
+      # What the coverage job reports this run against: each JDK compiles slightly different class files, and JaCoCo
+      # only matches its data to the exact classes that ran.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: classes-${{ matrix.name }}
+          path: target/classes/
+          if-no-files-found: warn
+          retention-days: 7
+
+  # One report from every run, merged by source line (coverage_report.py). The job summary and the coverage-summary
+  # artifact hold the totals, the per-file table and the pull request's changed lines left uncovered; coverage-report
+  # is each run's HTML. Report only: it never fails.
+  coverage:
+    name: Coverage
+    needs: tests
+    if: ${{ always() && needs.tests.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      # The CLI that makes the coverage report. Cached by version: Maven Central sometimes answers 404 or 429 to CI.
+      - uses: actions/cache@v4
+        id: jacoco
+        with:
+          path: jacoco/
+          key: jacoco-${{ env.JACOCO }}
+      - name: Fetch JaCoCo
+        if: steps.jacoco.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p jacoco
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 15 -o jacoco/jacocoagent.jar "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/$JACOCO/org.jacoco.agent-$JACOCO-runtime.jar"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 15 -o jacoco/jacococli.jar "https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.cli/$JACOCO/org.jacoco.cli-$JACOCO-nodeps.jar"
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: "{classes,unit}-*"
+      - name: Report
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cli=jacoco/jacococli.jar
+          mkdir -p reports coverage-summary coverage-report
+          runs=()
+          # name, matrix name
+          report() {
+            local name="$1" run="$2"
+            local exec="artifacts/unit-$run/jacoco.exec"
+            [ -f "$exec" ] || { echo "::warning::No coverage data for $name"; return; }
+            java -jar "$cli" report "$exec" --classfiles "artifacts/classes-$run" --sourcefiles "$SOURCES" \
+              --xml "reports/$run.xml" --html "coverage-report/$run" --name "$name" 2>&1 | tee "reports/$run.log"
+            if grep -q "does not match" "reports/$run.log"; then
+              echo "::warning::Some of the $name coverage didn't match its class files and was left out."
+            fi
+            runs+=(--run "$name=reports/$run.xml")
+          }
+          report "Unit (Linux, Java 8)" linux-8
+          report "Unit (Linux, Java 21)" linux-21
+          report "Unit (Windows)" windows
+          diff=()
+          if [ -n "$BASE" ]; then
+            git diff --unified=0 "$BASE...$HEAD" -- "$SOURCES" > reports/changes.diff
+            diff=(--diff reports/changes.diff)
+          fi
+          python3 -I .github/scripts/coverage_report.py "${runs[@]}" --sources "$SOURCES" "${diff[@]}" \
+            --json coverage-summary/coverage.json --markdown coverage-summary/coverage.md \
+            --annotations coverage-summary/annotations.json --badge coverage-summary/badge.json
+          cat coverage-summary/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-summary
+          path: coverage-summary/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage-report/
+          if-no-files-found: error
+
+  # What pr-report.yml needs to publish the Tests check for this run: the event that started it.
+  event:
+    name: Event file
+    needs: duplicates
+    if: ${{ needs.duplicates.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Event File
+          path: ${{ github.event_path }}
+          retention-days: 7
