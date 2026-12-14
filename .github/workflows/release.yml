@@ -87,7 +87,7 @@ jobs:
             echo "Nothing to deploy: this version is already there."
             exit 0
           fi
-          git commit -m "deploy[auto]: $GROUP:$ARTIFACT:$VERSION"
+          git commit -m "chore(deploy): $GROUP:$ARTIFACT:$VERSION"
           # other projects deploy to this repository too
           git pull --rebase
           git push
