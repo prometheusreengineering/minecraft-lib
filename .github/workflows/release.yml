@@ -1,60 +1,81 @@
-name: release
+name: Release
 
-# publishing a GitHub release deploys that version to GitHub Packages and to
-# prometheusreengineering/maven (maven.prometheusreengineer.ing), and attaches the jars to the release
+# Push a tag like v1.2.3 to:
+#   1. build and test it with the tag's version (the pom's <version> is only for local builds),
+#   2. deploy it as ing.prometheusreengineer.minecraft:minecraft-lib:<version> to prometheusreengineering/maven, served at
+#      https://maven.prometheusreengineer.ing/,
+#   3. deploy the same to GitHub Packages (https://maven.pkg.github.com/<owner>/<repo>),
+#   4. create a GitHub release with the jars attached and .github/release-notes/<tag>.md as its notes (GitHub's
+#      generated notes when there's no such file).
+# Each step can run again: a version already in a repository is skipped, and an existing release gets the jars again.
+#
+# Needs the secret MAVEN_REPO_DEPLOY_KEY: the private half of a deploy key with write access on
+# prometheusreengineering/maven.
+
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*.*.*"]
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 permissions:
-  contents: write  # attach the jars to the release
-  packages: write  # deploy to GitHub Packages
+  contents: write # the GitHub release
+  packages: write # GitHub Packages
+
+env:
+  GROUP: ing.prometheusreengineer.minecraft
+  ARTIFACT: minecraft-lib
 
 jobs:
-  release:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-
-      # writes a settings.xml with server "github" authenticated by GITHUB_TOKEN. JDK 25: --release 8 needs 9 or newer
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # JDK 25: --release 8 needs 9 or newer
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
           cache: maven
+          # writes ~/.m2/settings.xml with credentials for GitHub Packages
           server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
 
-      - name: Check the tag matches the pom version
+      - name: Set version from tag
         run: |
-          pom=$(mvn --batch-mode --quiet help:evaluate -Dexpression=project.version -DforceStdout)
-          tag="${GITHUB_REF_NAME#v}"
-          if [ "$pom" != "$tag" ]; then
-            echo "::error::release tag $GITHUB_REF_NAME doesn't match pom version $pom"
-            exit 1
-          fi
-          echo "VERSION=$pom" >> "$GITHUB_ENV"
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mvn -B -ntp versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
 
-      - name: Deploy to GitHub Packages
-        run: >
-          mvn --batch-mode --no-transfer-progress deploy
-          -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Build and test before touching any repository, so a failing build deploys nothing.
+      - name: Build and test
+        run: mvn -B -ntp verify
 
-      - uses: actions/checkout@v4
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          for suffix in "" -sources -javadoc; do
+            cp "target/$ARTIFACT-$VERSION$suffix.jar" dist/
+          done
+          ls -l dist
+
+      - uses: actions/checkout@v7
         with:
           repository: prometheusreengineering/maven
           ssh-key: ${{ secrets.MAVEN_REPO_DEPLOY_KEY }}
           path: maven-repo
 
+      # mvn deploy, not deploy-file: it publishes the project's own pom, with its dependencies.
       - name: Deploy to prometheusreengineering/maven
         run: >
-          mvn --batch-mode --no-transfer-progress deploy -DskipTests -Djacoco.skip=true
-          -DaltDeploymentRepository=prometheus::file://${{ github.workspace }}/maven-repo
+          mvn -B -ntp deploy -DskipTests -Djacoco.skip=true
+          -DaltDeploymentRepository="prometheus::file://$GITHUB_WORKSPACE/maven-repo"
 
       - name: Push prometheusreengineering/maven
         working-directory: maven-repo
@@ -62,14 +83,36 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "deploy[auto]: ing.prometheusreengineer.minecraft:minecraft-lib:$VERSION"
+          if git diff --cached --quiet; then
+            echo "Nothing to deploy: this version is already there."
+            exit 0
+          fi
+          git commit -m "deploy[auto]: $GROUP:$ARTIFACT:$VERSION"
+          # other projects deploy to this repository too
+          git pull --rebase
           git push
 
-      - name: Attach the jars to the release
-        run: >
-          gh release upload "$GITHUB_REF_NAME"
-          target/minecraft-lib-$VERSION.jar
-          target/minecraft-lib-$VERSION-sources.jar
-          target/minecraft-lib-$VERSION-javadoc.jar
+      - name: Deploy to GitHub Packages
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub Packages refuses to overwrite a version, so skip it when a previous run already deployed it
+          url="https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
+          pom="$url/${GROUP//.//}/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.pom"
+          if curl -sfI -u "$GITHUB_ACTOR:$GITHUB_TOKEN" "$pom" > /dev/null; then
+            echo "$ARTIFACT:$VERSION is already on GitHub Packages"
+            exit 0
+          fi
+          mvn -B -ntp deploy -DskipTests -Djacoco.skip=true -DaltDeploymentRepository="github::$url"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.jar --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.jar --title "minecraft-lib $VERSION" "$@"
+          fi
