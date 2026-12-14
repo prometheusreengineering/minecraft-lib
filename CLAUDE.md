@@ -222,7 +222,7 @@ secret.
   push to a pull request cancels its run in progress. The JaCoCo jars are cached by version (`actions/cache`), since
   Maven Central sometimes answers CI with 404 or 429.
 - `coverage_report.py`, `pr_report.py`, `pr-report.yml` and the `on:`/`duplicates` block are shared with
-  minecraft-lunar, minecraft-essential, minecraft-dawn and prometheus-minecraft: change them in all five.
+  minecraft-lunar, minecraft-essential, minecraft-dawn, prometheus-minecraft and jsonproxy: change them in all six.
 - `release.yml` deploys a published GitHub release's version (see CONTRIBUTING).
 
 ## Style
