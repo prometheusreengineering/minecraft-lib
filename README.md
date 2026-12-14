@@ -30,6 +30,7 @@ every game has exactly one copy.
         <url>https://maven.prometheusreengineer.ing/</url>
     </repository>
 </repositories>
+
 <dependencies>
     <dependency>
         <groupId>ing.prometheusreengineer.minecraft</groupId>
