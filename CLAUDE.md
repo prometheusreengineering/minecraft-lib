@@ -2,10 +2,9 @@
 
 Shared code for the four Prometheus Minecraft projects.
 
-**Architecture (in progress, see the loader's
+**Architecture (see the loader's
 [docs/ROADMAP.md](https://github.com/prometheusreengineering/prometheus-minecraft/blob/main/docs/ROADMAP.md)):** the
-loader becomes the only way in. Stage 0 and the core are built (the loader's `stage0-core` branch, see its
-`CLAUDE.md`). The patches don't use the lib or `PrometheusPatch` yet.
+loader is the only way in. Every patch has a `PrometheusPatch`, and the core calls it.
 
 - **Stage 0:** a tiny jar the user installs. It has no dependencies and downloads the **core** from GitHub releases.
 - **Core:** the loader logic plus this lib, with its package not renamed. It downloads the patches, adds them to the
@@ -16,7 +15,7 @@ So there is exactly one copy of this lib in a game, and it updates with the core
 
 | Project | Repo | Build | Java | Runs on |
 |---|---|---|---|---|
-| Loader | [prometheus-minecraft](https://github.com/prometheusreengineering/prometheus-minecraft) | Maven, modules `stage0`, `stage0-legacy`, `core` | 8 (needs JDK 21+ to compile) | Fabric, Forge 1.8-1.12 (LaunchWrapper), Forge 1.15+ (ModLauncher), NeoForge |
+| Loader | [prometheus-minecraft](https://github.com/prometheusreengineering/prometheus-minecraft) | Maven, modules `stage0`, `stage0-legacy`, `core` | 8 (needs JDK 21+ to compile) | Fabric, Forge 1.8-1.12 (LaunchWrapper), Forge 1.14.4+ (ModLauncher), NeoForge |
 | Lunar | [minecraft-lunar](https://github.com/prometheusreengineering/minecraft-lunar) | Maven | 8 | Lunar Client (Forge 1.8+, Fabric 1.16+) |
 | Essential | [minecraft-essential](https://github.com/prometheusreengineering/minecraft-essential) | Maven | 8 | Forge 1.8+, Fabric 1.16+, NeoForge 1.20+ |
 | Dawn | [minecraft-dawn](https://github.com/prometheusreengineering/minecraft-dawn) | Gradle + Loom, Kotlin | 17 | Dawn/Feather on modern Fabric |
@@ -152,8 +151,9 @@ There may be no `mvn` on the PATH. IntelliJ's bundled Maven works:
 
 - `mvn test` runs the tests. `mvn install` puts the lib in `~/.m2`, where the loader's core picks it up. **Run it
   after every change the core needs**, because the core build doesn't see this repo otherwise.
-- **Coverage is 100% of lines and branches, and `mvn verify` (so also `mvn install`) fails below that** (JaCoCo). The
-  report is `target/site/jacoco/index.html`. Every new line needs a test, on Java 8 and 21
+- **Coverage is 100% of lines and branches but `ChildFirstClassLoader`**, which is being removed (JaCoCo). The
+  report is `target/site/jacoco/index.html`. The pom's minimum is commented out until it's gone; then `mvn verify`
+  (so also `mvn install`) fails below 100% again. Every new line needs a test, on Java 8 and 21
   (`JAVA_HOME=<jdk 8> mvn verify`).
   - A path a test can't reach on its own (a failing write, another OS, a missing Log4j) gets a package-private seam:
     an overload taking the dependency (`AtomicFiles.write(.., Mover)`, `Env.setenv(.., Write, Write, Write)`), a
@@ -180,6 +180,24 @@ Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, g
 - **`EnvTest`** (and the tests that use `Env`) set real variables in the test JVM, named `PROMETHEUS_TEST_<uuid>`.
 - **Log4j:** the test classpath has log4j-api, so `Console.LOG4J` really goes through it. `LogTest` loads a second
   copy of `Log` in a class loader without Log4j to test the broken-Log4j fallback.
+
+## CI
+
+`.github/workflows/verify.yml` runs on pushes to `main` and on pull requests, forks included: no account, token or
+secret.
+
+- **Unit tests:** `mvn verify` on Linux with Java 8 and 21, and on Windows with Java 21.
+- **Coverage:** each run is reported against the classes it compiled (each JDK's class files differ, and JaCoCo only
+  matches the exact ones that ran), then merged by source line (`.github/scripts/coverage_report.py`).
+- **Reporting:** `pr-report.yml` (on `workflow_run`, so it only runs from `main`) posts the Tests and Coverage check
+  runs on the commit, with no pull request comments, and `main` runs push the coverage badge to the orphan `badges`
+  branch.
+- A push to `main` whose code a successful run already tested, usually a merge, skips every job (`duplicates`). A new
+  push to a pull request cancels its run in progress. The JaCoCo jars are cached by version (`actions/cache`), since
+  Maven Central sometimes answers CI with 404 or 429.
+- `coverage_report.py`, `pr_report.py`, `pr-report.yml` and the `on:`/`duplicates` block are shared with
+  minecraft-lunar, minecraft-essential, minecraft-dawn and prometheus-minecraft: change them in all five.
+- `release.yml` deploys a published GitHub release's version (see CONTRIBUTING).
 
 ## Style
 

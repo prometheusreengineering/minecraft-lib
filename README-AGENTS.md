@@ -77,8 +77,8 @@ public final class EssentialPatch implements PrometheusPatch {
 }
 ```
 
-The core will call `init` once, after adding the patch jar and its mixin configs. If `init` throws, only that patch is
-disabled. The loader doesn't call `init` yet: patches still start from their own mod metadata.
+The core calls `init` once, after adding the patch jar and its mixin configs. If `init` throws, only that patch is
+disabled.
 
 ## Building
 Requires Maven and a JDK 8+. If `mvn` isn't on your PATH, IntelliJ's bundled Maven works.
@@ -88,7 +88,7 @@ mvn test       # JUnit 5, no network needed; coverage report in target/site/jaco
 mvn install    # into ~/.m2, where the loader and the patches find it
 ```
 
-Line and branch coverage is 100%, and `mvn verify` / `mvn install` fail if it drops.
+Line and branch coverage is 100%, except `ChildFirstClassLoader`, which is being removed.
 
 The loader's core build uses the copy in `~/.m2`, so run `mvn install` here before building the loader. A Gradle
 project (Dawn) needs `mavenLocal()` in its repositories, and the dependency as `compileOnly`.
