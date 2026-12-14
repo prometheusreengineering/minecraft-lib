@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in the lib behaves wrongly, or breaks the loader or a patch.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! This is the code the loader and the patches share. If a patch doesn't load, report it on
+        prometheus-minecraft; if a feature of a patch doesn't work, on that patch's repo (minecraft-lunar,
+        minecraft-essential or minecraft-dawn).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Which class or method, what you called it with, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: minecraft-lib version
+      description: The one the loader's core ships, or the one you compile against.
+      placeholder: 1.1.1
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it runs
+      description: The loader or patch, the Minecraft version and the mod loader, or a test.
+      placeholder: minecraft-essential on Forge 1.8.9
+  - type: input
+    id: java
+    attributes:
+      label: Java version
+      placeholder: "21"
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        The project's log from the Prometheus folder's `logs/` (`%APPDATA%\.minecraft\prometheus` on Windows,
+        `~/Library/Application Support/prometheus` on macOS, `~/.local/share/prometheus` on Linux), or the stack trace.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues.
+          required: true
