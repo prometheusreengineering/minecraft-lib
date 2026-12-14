@@ -1,4 +1,4 @@
-name: Verify
+name: Unit tests
 
 # The unit tests on Linux (Java 8, what the oldest games run, and 21, what the loader compiles with) and Windows, then
 # one coverage report from all three. There is no game to start: the lib runs in game inside the loader's core, which
@@ -34,7 +34,7 @@ permissions:
 # A new push to a pull request cancels its run in progress: the new head holds everything the old one did, and only the
 # head's result counts. Other refs (main) queue instead, so each one finishes.
 concurrency:
-  group: verify-${{ github.event.pull_request.number || github.ref }}
+  group: unit-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
