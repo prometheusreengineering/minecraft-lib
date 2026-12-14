@@ -50,10 +50,11 @@ To try a change in the loader or a patch, `mvn install` it here and build them a
 
 ### Releasing
 
-Bump the version in `pom.xml`, then publish a GitHub release tagged with it (`v1.2.0` or `1.2.0`). The release workflow
-checks the tag against the pom, deploys the version to GitHub Packages and the Prometheus Maven repo
-(maven.prometheusreengineer.ing), and attaches the jars to the release. Then update the version the loader's core and
-the patches depend on.
+Write the release notes in `.github/release-notes/v<version>.md`, bump the version in `pom.xml` and the README's Usage,
+commit, then push a tag like `v1.2.0`. The release workflow builds and tests that version (the tag sets it), deploys it
+to the Prometheus Maven repo (maven.prometheusreengineer.ing) and GitHub Packages, and creates the GitHub release with
+the jars and those notes (GitHub's generated ones if the file is missing). Run again, it skips what's already deployed
+and attaches the jars again. Then update the version the loader's core and the patches depend on.
 
 ### AI
 
