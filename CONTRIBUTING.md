@@ -20,17 +20,17 @@ Please use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/
 
 ### Building and testing
 
-Use JDK 8 or newer. If `mvn` isn't on your PATH, IntelliJ's bundled Maven works.
+Use JDK 9 or newer (CI uses 25). If `mvn` isn't on your PATH, IntelliJ's bundled Maven works.
 
 ```
 mvn verify     # JUnit 5 tests and the coverage report, in target/site/jacoco/index.html; no network needed
 mvn install    # into ~/.m2, where the loader and the patches find an unreleased version
 ```
 
-The tests run on Java 8, which every game from Forge 1.8.9 up can run, and 21, which the loader compiles with. Every new
-line and branch needs a test; CLAUDE.md explains the seams for paths a test can't reach on its own.
+The lib compiles with `--release 8`, so a call to API newer than Java 8, which every game from Forge 1.8.9 up can run,
+fails the build. Every new line and branch needs a test; CLAUDE.md explains the seams for paths a test can't reach on its own.
 
-On every pull request, CI runs `mvn verify` on Linux (Java 8 and 21) and Windows (Java 21). The Tests and Coverage
+On every pull request, CI runs `mvn verify` on Linux and Windows (Java 25). The Tests and Coverage
 checks on the pull request show the results, and the Coverage check marks the lines your change added that no test ran.
 No account is involved, so pull requests from forks run it too.
 

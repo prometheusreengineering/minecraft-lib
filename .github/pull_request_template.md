@@ -6,12 +6,12 @@
 
 ## How it was tested
 
-<!-- `mvn verify` runs the tests and the coverage report. Say what else you checked: on Java 8, or in the loader or
-a patch built against this branch (`mvn install`). -->
+<!-- `mvn verify` runs the tests and the coverage report. Say what else you checked: in the loader or a patch built
+against this branch (`mvn install`). -->
 
 ## Checklist
 
-- [ ] `mvn verify` passes, on Java 8 and 21, and every new line and branch is covered.
+- [ ] `mvn verify` passes, and every new line and branch is covered.
 - [ ] New code targets Java 8 (no `var`, `List.of`, `Path.of`, records, ...), and compiles against Gson 2.2.4 and
       Log4j 2.0-beta9.
 - [ ] Public API was only added to, never changed or removed: patches run against whatever core is newest.

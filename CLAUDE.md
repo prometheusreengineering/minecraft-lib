@@ -28,8 +28,8 @@ Several patches can end up in the same game.
 
 ## Rules
 
-- **Java 8.** No `var`, `List.of`, `Path.of`, `String.isBlank`, records or other post-8 API. Check with
-  `javac --release 8` (see Build).
+- **Java 8.** No `var`, `List.of`, `Path.of`, `String.isBlank`, records or other post-8 API. The pom compiles with
+  `--release 8`, so any of those fails the build.
 - **The game supplies the dependencies.** Gson and Log4j are `provided`. Compile against the oldest version any project
   runs on, or a call can compile and then fail with `NoSuchMethodError` on 1.8.9:
   - Log4j: `2.0-beta9` (Forge 1.8.9).
@@ -61,8 +61,8 @@ Several patches can end up in the same game.
   `PROMETHEUS_DAWN_PORT`. Blank values count as unset, and booleans accept only `true`/`false`.
 - `util/PathUtil`: home and env paths, recursive copy, copy-missing and delete.
 - `util/GsonUtil`: 4-space pretty JSON with Minecraft's Gson.
-- `util/Env`: writes to `System.getenv()` through `sun.misc.Unsafe` (Dawn uses it to set `DAWN_API_URL`). It can't
-  compile with `--release 8`, because that hides `sun.misc`.
+- `util/Env`: writes to `System.getenv()` through `sun.misc.Unsafe` (Dawn uses it to set `DAWN_API_URL`). It calls
+  `Unsafe` through reflection (`Env.UnsafeAccess`), because `--release 8` hides `sun.misc`.
 - `util/AtomicFiles`: writes to a unique temp file next to the target, then moves it into place. A failed or crashed
   write leaves the old file as it was.
 - `util/Hashing`: SHA-256 and SHA-1 as lowercase hex, with the JDK only. `matches()` accepts GitHub's `sha256:<hex>`
@@ -174,13 +174,13 @@ log.warn("failed %s", id, e);                                  // a trailing Thr
 There may be no `mvn` on the PATH. IntelliJ's bundled Maven works:
 `%APPDATA%/JetBrains/IntelliJIdea<version>/plugins/maven-plugin/lib/maven3/bin/mvn`.
 
+- Build with JDK 9 or newer (CI uses 25): `--release 8` doesn't exist on JDK 8.
 - `mvn test` runs the tests. `mvn install` puts the lib in `~/.m2`, where the loader's core picks it up. **Run it
   after every change the core needs**, because the core build doesn't see this repo otherwise.
   A Gradle project (Dawn) needs `mavenLocal()` in its repositories, and the dependency as `compileOnly`.
 - **Coverage is 100% of lines and branches but `ChildFirstClassLoader`**, which is being removed (JaCoCo). The
   report is `target/site/jacoco/index.html`. The pom's minimum is commented out until it's gone; then `mvn verify`
-  (so also `mvn install`) fails below 100% again. Every new line needs a test, on Java 8 and 21
-  (`JAVA_HOME=<jdk 8> mvn verify`).
+  (so also `mvn install`) fails below 100% again. Every new line needs a test.
   - A path a test can't reach on its own (a failing write, another OS, a missing Log4j) gets a package-private seam:
     an overload taking the dependency (`AtomicFiles.write(.., Mover)`, `Env.setenv(.., Write, Write, Write)`), a
     non-final field (`OS.current`, `LogFile.writer`) or a package-private helper (`PathUtil.children`). Public API
@@ -193,10 +193,8 @@ There may be no `mvn` on the PATH. IntelliJ's bundled Maven works:
 Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, give `javac` forward-slash Windows paths
 (`C:/...`), because Windows `javac` can't read git-bash `/c/...` paths.
 
-- Check that the code only uses Java 8 API, except `Env` (which needs `sun.misc`). Compile against
-  `gson-2.2.4.jar` (not in `~/.m2` by default, so download it from Maven Central and verify its `.sha1`):
-  `javac --release 8 -Xlint:all,-options -Werror -cp <annotations;log4j-api-2.0-beta9;gson-2.2.4> <sources except Env.java>`
-- Build everything like Maven does: `javac -source 8 -target 8 ...`
+- Build like Maven does, against `gson-2.2.4.jar` (not in `~/.m2` by default, so download it from Maven Central and
+  verify its `.sha1`): `javac --release 8 -Xlint:all,-options -Werror -cp <annotations;log4j-api-2.0-beta9;gson-2.2.4> <sources>`
 - Tests are JUnit 5 in `src/test/java`. Run them with `junit-platform-console-standalone-1.11.4.jar`:
   `java -jar <it> execute -cp <main;test;deps> --select-package ing.prometheusreengineer.minecraft`
 
@@ -212,9 +210,9 @@ Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, g
 `.github/workflows/unit-tests.yml` runs on pushes to `main` and on pull requests, forks included: no account, token or
 secret.
 
-- **Unit tests:** `mvn verify` on Linux with Java 8 and 21, and on Windows with Java 21.
-- **Coverage:** each run is reported against the classes it compiled (each JDK's class files differ, and JaCoCo only
-  matches the exact ones that ran), then merged by source line (`.github/scripts/coverage_report.py`).
+- **Unit tests:** `mvn verify` on Linux and Windows with Java 25. Java 8 is checked by `--release 8` when compiling.
+- **Coverage:** each run is reported against the classes it compiled (JaCoCo only matches the exact ones that ran),
+  then merged by source line (`.github/scripts/coverage_report.py`).
 - **Reporting:** `pr-report.yml` (on `workflow_run`, so it only runs from `main`) posts the Tests and Coverage check
   runs on the commit, with no pull request comments, and `main` runs push the unit tests and coverage badges to the
   orphan `badges` branch.
