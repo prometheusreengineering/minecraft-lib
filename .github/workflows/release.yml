@@ -20,11 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # writes a settings.xml with server "github" authenticated by GITHUB_TOKEN
+      # writes a settings.xml with server "github" authenticated by GITHUB_TOKEN. JDK 25: --release 8 needs 9 or newer
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '25'
           cache: maven
           server-id: github
 
