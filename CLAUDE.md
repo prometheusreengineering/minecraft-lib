@@ -215,15 +215,14 @@ secret.
 - **Unit tests:** `mvn verify` on Linux and Windows, each with the tests on Java 8 (`-Djvm`) and on 25. JDK 25
   compiles every run.
 - **Coverage:** each run is reported against the classes it compiled (JaCoCo only matches the exact ones that ran),
-  then merged by source line (`.github/scripts/coverage_report.py`).
+  then merged by source line (`coverage_report.py`).
 - **Reporting:** `pr-report.yml` (on `workflow_run`, so it only runs from `main`) posts one embed per run to Discord's CI channel (`pr_report.py discord`, with the org secret `DISCORD_CI_WEBHOOK`; nothing without it) and the Tests and Coverage check
   runs on the commit, with no pull request comments, and `main` runs push the unit tests and coverage badges to the
   orphan `badges` branch.
 - A push to `main` whose code a successful run already tested, usually a merge, skips every job (`duplicates`). A new
   push to a pull request cancels its run in progress. The JaCoCo jars are cached by version (`actions/cache`), since
   Maven Central sometimes answers CI with 404 or 429.
-- `coverage_report.py`, `pr_report.py`, `pr-report.yml` and the `on:`/`duplicates` block are shared with
-  minecraft-lunar, minecraft-essential, minecraft-dawn, prometheus-minecraft, jsonproxy and verity: change them in all seven. assetviewer has `coverage_report.py`, `pr_report.py` and `pr-report.yml` too (not the `on:` block: it's a web app with its own CI).
+- `coverage_report.py` and `pr_report.py` (the `ci` action), the `duplicates` step (`skip-duplicates`) and what `pr-report.yml` does (`report.yml`) come from [prometheusreengineering/.github](https://github.com/prometheusreengineering/.github): change them there, never here. The `paths-ignore` list is the standard one in its GUIDELINES.md.
 - `release.yml`, on a pushed `v*.*.*` tag: deploys that version to the Prometheus Maven repo and GitHub Packages, and
   creates the GitHub release with `.github/release-notes/<tag>.md` (see CONTRIBUTING). It needs the
   `MAVEN_REPO_DEPLOY_KEY` secret.
