@@ -22,8 +22,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: read
-    uses: prometheusreengineering/.github/.github/workflows/report.yml@fix/newest-artifacts
+    uses: prometheusreengineering/.github/.github/workflows/report.yml@v1
     with:
       workflow: Unit tests
-      ref: fix/newest-artifacts
     secrets: inherit
