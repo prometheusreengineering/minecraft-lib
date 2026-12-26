@@ -7,6 +7,11 @@
     <groupId>ing.prometheusreengineer.minecraft</groupId>
     <artifactId>minecraft-lib</artifactId>
     <version>1.1.1</version>
+    <name>minecraft-lib</name>
+    <description>
+        The code the Prometheus loader and its patches share: logging, settings, verified downloads and the way the loader
+        starts a patch.
+    </description>
 
     <properties>
         <!-- Java 8 class files, and only Java 8 API: a call to anything newer fails the build, not a 1.8.9 game -->
@@ -14,7 +19,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Forge 1.8.9's, the oldest we run on. Only use API that it already has. -->
         <log4j.version>2.0-beta9</log4j.version>
-        <junit.version>5.11.4</junit.version>
+        <junit.version>5.14.4</junit.version>
     </properties>
 
     <dependencies>
