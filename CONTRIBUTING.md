@@ -7,7 +7,9 @@ Want help contributing? Join the [Discord](https://discord.gg/BFDWmPfmXg)!
 This is the code the [loader](https://github.com/prometheusreengineering/prometheus-minecraft) and its patches
 ([minecraft-lunar](https://github.com/prometheusreengineering/minecraft-lunar),
 [minecraft-essential](https://github.com/prometheusreengineering/minecraft-essential),
-[minecraft-dawn](https://github.com/prometheusreengineering/minecraft-dawn)) share: logging, settings, the Prometheus
+[minecraft-dawn](https://github.com/prometheusreengineering/minecraft-dawn),
+[minecraft-polyplus](https://github.com/prometheusreengineering/minecraft-polyplus),
+[minecraft-labyclient](https://github.com/prometheusreengineering/minecraft-labyclient)) share: logging, settings, the Prometheus
 folder, downloads and hashing, atomic writes, and `PrometheusPatch`, the way the loader calls into a patch.
 
 There is exactly one copy of it in a game. The loader's core ships it, with its package unchanged, and the patches

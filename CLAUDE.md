@@ -1,6 +1,6 @@
-# minecraft-lib
+# CLAUDE.md
 
-Shared code for the four Prometheus Minecraft projects.
+minecraft-lib: the code the Prometheus loader and its five patches share.
 
 **Architecture (see the loader's
 [docs/ROADMAP.md](https://github.com/prometheusreengineering/prometheus-minecraft/blob/main/docs/ROADMAP.md)):** the
@@ -19,6 +19,8 @@ So there is exactly one copy of this lib in a game, and it updates with the core
 | Lunar | [minecraft-lunar](https://github.com/prometheusreengineering/minecraft-lunar) | Maven | 8 | Lunar Client (Forge 1.8+, Fabric 1.16+) |
 | Essential | [minecraft-essential](https://github.com/prometheusreengineering/minecraft-essential) | Maven | 8 | Forge 1.8+, Fabric 1.16+, NeoForge 1.20+ |
 | Dawn | [minecraft-dawn](https://github.com/prometheusreengineering/minecraft-dawn) | Maven | 8 | Dawn Client (Forge 1.8.9 and 1.12.2, Fabric 1.17+, NeoForge 1.21+) |
+| PolyPlus | [minecraft-polyplus](https://github.com/prometheusreengineering/minecraft-polyplus) | Maven | 8 | PolyPlus (Fabric 1.21.1, 1.21.11 and 26.1+, Ornithe 1.8.9) |
+| LabyMod | [minecraft-labyclient](https://github.com/prometheusreengineering/minecraft-labyclient) | Maven | 8 (needs JDK 25 to compile) | LabyMod 4 (Forge 1.8.9+, Fabric 1.16.5+, NeoForge 26.1.2+) |
 
 Cloning them side by side (one parent folder) is the easiest setup: the loader's core then builds against this lib
 after a `mvn install` here.

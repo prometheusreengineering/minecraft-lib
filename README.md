@@ -54,4 +54,5 @@ Prometheus is not affiliated with or endorsed by Mojang, Microsoft, or any clien
 developers.
 
 ## License
+
 AGPL-3.0-or-later © Prometheus Reengineering
