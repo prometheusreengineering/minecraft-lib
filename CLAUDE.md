@@ -199,7 +199,7 @@ Without Maven, use `javac` against the jars in `~/.m2/repository`. On Windows, g
 
 - Build like Maven does, against `gson-2.2.4.jar` (not in `~/.m2` by default, so download it from Maven Central and
   verify its `.sha1`): `javac --release 8 -Xlint:all,-options -Werror -cp <annotations;log4j-api-2.0-beta9;gson-2.2.4> <sources>`
-- Tests are JUnit 5 in `src/test/java`. Run them with `junit-platform-console-standalone-1.11.4.jar`:
+- Tests are JUnit 5 in `src/test/java`. Run them with `junit-platform-console-standalone-1.14.4.jar`:
   `java -jar <it> execute -cp <main;test;deps> --select-package ing.prometheusreengineer.minecraft`
 
 - **Logging tests** set `-Dprometheus.folder` to a temp folder and turn the console off. They use a unique project name
