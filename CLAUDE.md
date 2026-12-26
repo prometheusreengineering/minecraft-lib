@@ -15,7 +15,7 @@ So there is exactly one copy of this lib in a game, and it updates with the core
 
 | Project | Repo | Build | Java | Runs on |
 |---|---|---|---|---|
-| Loader | [prometheus-minecraft](https://github.com/prometheusreengineering/prometheus-minecraft) | Maven, modules `stage0`, `stage0-legacy`, `core` | 8 (needs JDK 21+ to compile) | Fabric, Forge 1.8-1.12 (LaunchWrapper), Forge 1.14.4+ (ModLauncher), NeoForge |
+| Loader | [prometheus-minecraft](https://github.com/prometheusreengineering/prometheus-minecraft) | Maven, modules `stage0`, `stage0-legacy`, `core` | 8 (needs JDK 25 to compile) | Fabric, Forge 1.8-1.12 (LaunchWrapper), Forge 1.14.4+ (ModLauncher), NeoForge |
 | Lunar | [minecraft-lunar](https://github.com/prometheusreengineering/minecraft-lunar) | Maven | 8 | Lunar Client (Forge 1.8+, Fabric 1.16+) |
 | Essential | [minecraft-essential](https://github.com/prometheusreengineering/minecraft-essential) | Maven | 8 | Forge 1.8+, Fabric 1.16+, NeoForge 1.20+ |
 | Dawn | [minecraft-dawn](https://github.com/prometheusreengineering/minecraft-dawn) | Maven | 8 | Dawn Client (Forge 1.8.9 and 1.12.2, Fabric 1.17+, NeoForge 1.21+) |
