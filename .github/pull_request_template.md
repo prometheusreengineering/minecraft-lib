@@ -17,5 +17,5 @@ against this branch (`mvn install`). -->
       Log4j 2.0-beta9.
 - [ ] Public API was only added to, never changed or removed: patches run against whatever core is newest.
 - [ ] Nothing new can crash the game: library code catches and logs, unless the caller asked for the exception.
-- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/minecraft-lib/blob/main/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
+- [ ] I followed the [AI policy](https://github.com/prometheusreengineering/lib/blob/main/CONTRIBUTING.md#ai): I wrote or understand every line, and I'm the one discussing
       this PR.
