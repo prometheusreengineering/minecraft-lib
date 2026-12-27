@@ -6,8 +6,8 @@ body:
     attributes:
       value: |
         Thanks for reporting! This is the code the loader and the patches share. If a patch doesn't load, report it on
-        prometheus-minecraft; if a feature of a patch doesn't work, on that patch's repo (minecraft-lunar,
-        minecraft-essential or minecraft-dawn).
+        prometheus; if a feature of a patch doesn't work, on that patch's repo (lunar,
+        essential or dawn).
   - type: textarea
     id: what
     attributes:
@@ -28,7 +28,7 @@ body:
     attributes:
       label: Where it runs
       description: The loader or patch, the Minecraft version and the mod loader, or a test.
-      placeholder: minecraft-essential on Forge 1.8.9
+      placeholder: essential on Forge 1.8.9
   - type: input
     id: java
     attributes:

@@ -93,7 +93,7 @@ class HttpTest {
     @Test
     void getsWithUserAgent() throws IOException {
         assertEquals(new String(JAR, StandardCharsets.UTF_8), Http.getString(base + "/jar", Collections.<String, String>emptyMap()));
-        assertTrue(userAgent.startsWith("Prometheus-Minecraft"), userAgent);
+        assertTrue(userAgent.startsWith("Prometheus ("), userAgent);
         assertEquals(new String(JAR, StandardCharsets.UTF_8), new String(Http.get(base + "/jar"), StandardCharsets.UTF_8));
     }
 

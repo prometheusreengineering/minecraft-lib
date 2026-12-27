@@ -31,7 +31,7 @@ public final class Http {
     private Http() {}
 
     private static final Log log = Log.lib("http");
-    private static final String USER_AGENT = "Prometheus-Minecraft (+https://github.com/prometheusreengineering)";
+    private static final String USER_AGENT = "Prometheus (+https://github.com/prometheusreengineering)";
 
     public static byte @NotNull [] get(@NotNull String url) throws IOException {
         return get(url, Collections.emptyMap());
