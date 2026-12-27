@@ -4,9 +4,9 @@ The code the [Prometheus](https://github.com/prometheusreengineering/prometheus-
 share: logging, settings, verified downloads and the way the loader starts a patch. It ships inside the loader, so
 every game has exactly one copy.
 
-[![Discord](https://raw.githubusercontent.com/prometheusreengineering/.github/badges/discord.svg)](https://discord.gg/BFDWmPfmXg)
-[![Unit tests](https://raw.githubusercontent.com/prometheusreengineering/minecraft-lib/badges/unit-tests.svg)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
-[![Coverage](https://raw.githubusercontent.com/prometheusreengineering/minecraft-lib/badges/coverage.svg)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
+[![Discord](https://img.shields.io/discord/1197794960985043034?style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
+[![Unit tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Funit-tests.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fprometheusreengineering%2Fminecraft-lib%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/prometheusreengineering/minecraft-lib/actions/workflows/unit-tests.yml)
 
 ## Includes
 
