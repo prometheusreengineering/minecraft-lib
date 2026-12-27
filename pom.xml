@@ -6,7 +6,7 @@
 
     <groupId>ing.prometheusreengineer.minecraft</groupId>
     <artifactId>minecraft-lib</artifactId>
-    <version>1.1.1</version>
+    <version>1.1.2</version>
     <name>minecraft-lib</name>
     <description>
         The code the Prometheus loader and its patches share: logging, settings, verified downloads and the way the loader

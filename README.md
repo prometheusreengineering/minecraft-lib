@@ -35,7 +35,7 @@ every game has exactly one copy.
     <dependency>
         <groupId>ing.prometheusreengineer.minecraft</groupId>
         <artifactId>minecraft-lib</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
         <!-- the loader ships the lib: never bundle it in a patch -->
         <scope>provided</scope>
     </dependency>
